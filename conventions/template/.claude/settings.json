@@ -1,0 +1,62 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/SKILL.md','rb').read())\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/answer-format.md','rb').read())\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md','rb').read())\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/delegation.md','rb').read())\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/report.md','rb').read())\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'.claude/hooks/inject.py');sys.argv=[p]+['push', '.agents/skills/agent-operation-jayt-core-logic-skill/references/push-report.md'];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'.claude/hooks/inject.py');sys.argv=[p]+['subagent', '.agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md'];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'.claude/hooks/length_limit.py');sys.argv=[p];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ]
+  }
+}

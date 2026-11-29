@@ -1,0 +1,38 @@
+# 会話の始まり・再開・クリア・要約・フォークのあとに、AIエージェントの動かし方のスキルの索引と、どの会話にも当てはまる判断ファイルを文脈に入れる。1ファイルを1本にする
+[[hooks.SessionStart]]
+matcher = "startup|resume|clear|compact|fork"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = '''python -c "import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/SKILL.md','rb').read())"'''
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = '''python -c "import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/answer-format.md','rb').read())"'''
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = '''python -c "import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md','rb').read())"'''
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = '''python -c "import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/delegation.md','rb').read())"'''
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = '''python -c "import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/report.md','rb').read())"'''
+
+# push のあとに、pushしたあとの報告の判断ファイルを文脈に入れる
+[[hooks.PostToolUse]]
+matcher = "Bash"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = '''python .claude/hooks/inject.py push .agents/skills/agent-operation-jayt-core-logic-skill/references/push-report.md'''
+
+# サブエージェントの開始時に、断定する前の確かめ方の判断ファイルを文脈に入れる
+[[hooks.SubagentStart]]
+
+[[hooks.SubagentStart.hooks]]
+type = "command"
+command = '''python .claude/hooks/inject.py subagent .agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md'''

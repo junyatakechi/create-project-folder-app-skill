@@ -1,0 +1,33 @@
+# create-project-folder-app-skill
+
+スキルに入れたテンプレートから、新しいプロジェクトのフォルダを作るアプリケーションスキル。
+テンプレートの指示のファイルと hooks を写し、`.env` を作り、並べたスキルを clone して、Claude Code と Codex のどちらでもすぐ使える形にする。
+
+## 必要なもの
+
+- `git`
+- `sh`（WindowsではGit Bash）
+- `SKILL.md` の frontmatter の `metadata.dependencies` に書いてある依存するスキル
+
+## インストール
+
+プロジェクトのフォルダで、`.agents/skills/` にクローンする。
+
+```bash
+git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .agents/skills/create-project-folder-app-skill
+```
+
+## セットアップ
+
+1. 依存するスキルを、このスキルと同じ `skills/` フォルダに並べて置く。
+2. `conventions/template.md` の作る場所と、`conventions/template/`・`conventions/skills.txt` を、自分の環境に合わせて書き替える。
+3. 新しいプロジェクトの `.env` に写す値を、このスキルを置いたプロジェクトのフォルダ直下の `.env` に書く。キーは `conventions/template/.env.example` にある。
+4. 非公開のリポジトリのスキルを clone するなら、gitの認証を済ませる（例：`gh auth login`）。
+
+## 使い方
+
+スキル名だけを指定して呼ぶ。指名しないと、このスキルは読み込まれない。
+
+```
+/create-project-folder-app-skill
+```
