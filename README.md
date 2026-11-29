@@ -1,12 +1,13 @@
 # create-project-folder-app-skill
 
-スキルに入れたテンプレートから、新しいプロジェクトのフォルダを作るアプリケーションスキル。
-テンプレートの指示のファイルと hooks を写し、`.env` を作り、並べたスキルを clone して、Claude Code と Codex のどちらでもすぐ使える形にする。
+スキルに入れたテンプレートから、新しいプロジェクトのフォルダを作り、テンプレートを更新したら既存のプロジェクトのフォルダにも反映するアプリケーションスキル。
+テンプレートの指示のファイルと hooks・`.env`・スキルを、Claude Code と Codex のどちらでもすぐ使える形にそろえる。
 
 ## 必要なもの
 
 - `git`
 - `sh`（WindowsではGit Bash）
+- `uv`（Python 3.11 以上）
 - `SKILL.md` の frontmatter の `metadata.dependencies` に書いてある依存するスキル
 
 ## インストール

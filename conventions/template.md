@@ -6,6 +6,10 @@
 
 ホームディレクトリの `workspace` フォルダ（Git Bash では `~/workspace`）の直下に、プロジェクト名のフォルダを作る。
 
+## 既存のプロジェクトのフォルダ
+
+作る場所の直下で、`.agents/skills/` を持つフォルダ。名前が `.` か `_archived` で始まるものは含めない。正は、`scripts/reflect.py` の `projects`。
+
 ## テンプレートの中身
 
 正は、このスキルの `conventions/template/` と `conventions/skills.txt`。
@@ -15,7 +19,7 @@
 | `template/AGENTS.md` | そのまま写す。常に読まれる指示のファイル |
 | `template/.claude/settings.json`・`template/.claude/hooks/` | そのまま写す。Claude Code の hooks |
 | `template/.codex/config.toml` | そのまま写す。Codex の hooks |
-| `template/.env.example` | `.env` にして置く。キーごとの値は、このスキルを置いたプロジェクトのフォルダ直下の `.env` から写す。値はこのスキルに置かない |
+| `template/.env.example` | `.env` にして置く（既存のプロジェクトには、無いキーだけを足す）。キーごとの値は、このスキルを置いたプロジェクトのフォルダ直下の `.env` から写す。値はこのスキルに置かない |
 | `skills.txt` | 写さない。新しいプロジェクトの `.agents/skills/` に clone するスキルのリポジトリURLの一覧（1行に1つ。空行と `#` で始まる行は飛ばす） |
 
 `template/` に足したものは、そのまま写される。
