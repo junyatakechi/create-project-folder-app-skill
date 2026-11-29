@@ -14,10 +14,6 @@
           },
           {
             "type": "command",
-            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/region.md','rb').read())\""
-          },
-          {
-            "type": "command",
             "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md','rb').read())\""
           },
           {
