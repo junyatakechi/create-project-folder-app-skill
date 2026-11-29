@@ -4,7 +4,7 @@
 
 ## 作る場所
 
-`C:\Users\jayt\workspace`（Git Bash では `/c/Users/jayt/workspace`）の直下に、プロジェクト名のフォルダを作る。
+ホームディレクトリの `workspace` フォルダ（Git Bash では `~/workspace`）の直下に、プロジェクト名のフォルダを作る。
 
 ## テンプレートの中身
 
