@@ -9,3 +9,4 @@
 # このプロジェクト内の判断ルール
 
 - スキルを作る・直すときは、`/agent-skills-judgment-extraction-jayt-core-logic-skill` に従う。
+- Notionにアクセスするときは、`/notion-cli-generic-logic-skill`に従う。
