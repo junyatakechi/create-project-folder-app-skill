@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/inject.py');sys.argv=[p]+['push', '.agents/skills/agent-operation-jayt-core-logic-skill/references/push-report.md'];runpy.run_path(p)\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/inject.py');sys.argv=[p]+['push', '.agents/skills/agent-operation-jayt-core-logic-skill/references/git-github.md'];runpy.run_path(p)\""
           }
         ]
       }
