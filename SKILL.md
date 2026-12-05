@@ -2,11 +2,13 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.2.3"
+  skill-version: "0.3.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
-  dependencies: "github:junyatakechi/agent-operation-jayt-core-logic-skill@^2.23.0"
+  dependencies: >-
+    github:junyatakechi/agent-operation-jayt-core-logic-skill@^2.23.0,
+    github:junyatakechi/install-skill-app-skill@^0.1.0
 ---
 
 # 目的
@@ -34,14 +36,15 @@ metadata:
 sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 ```
 
-   - 出力は1行に1項目で、「env: 値が無いキー: <キー>...」「clone: <スキル名>: ok|失敗」「link: .claude/skills: ok|失敗」と、最後に「完了: <フォルダ>」か「未完了: <フォルダ>」。作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。
-   - 未完了でも、作ったフォルダを消さずに残す。
+   - 出力は1行に1項目で、「env: 値が無いキー: <キー>...」と、最後に「完了: <フォルダ>」。作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。
+4. `C1`の `skills.txt` のリポジトリURLと、作ったフォルダを渡して、`R1`に頼む。空行と `#` で始まる行は渡さない。
+   - 置けなかったスキルがあっても、作ったフォルダを消さずに残す。
 
 ## 3. 作ったプロジェクトで、いつものスキルと hooks がすぐ効いてほしい
 
 ### 3-1. 作ったフォルダの形を確かめる
 
-1. 作ったフォルダを、`C1`の新しいプロジェクトのフォルダの形と見比べる。`.claude/skills/` を通して、clone した各スキルの `SKILL.md` が読めるかと、`AGENTS.md`・`.claude/settings.json`・`.codex/config.toml`・`.env` があるかを確かめる。
+1. 作ったフォルダを、`C1`の新しいプロジェクトのフォルダの形と見比べる。`.claude/skills/` を通して、置いた各スキルの `SKILL.md` が読めるかと、`AGENTS.md`・`.claude/settings.json`・`.codex/config.toml`・`hooks/`・`.env` があるかを確かめる。
 2. 足りないものがあれば、何が足りないかを結果に書く。
 
 ## 4. テンプレートを更新したあとに、既存のプロジェクトのフォルダ全部に、skills.txt と conventions/template の内容を反映させたい
@@ -56,7 +59,7 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 uv run <skill-dir>/scripts/reflect.py check <作る場所> --keep-section <節の名前>
 ```
 
-   - 出力は、プロジェクトごとの JSON で、「clone するスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。
+   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。
 
 ### 4-2. ぶつかるものを指示者に確かめる
 
@@ -72,12 +75,13 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所>
 ```
 
    - 出力は、プロジェクトごとの JSON で、「したこと」と「できなかったこと」を持つ。1つでもできなければ、終了コード1を返す。
-2. AGENTS.md には、`J4`の答えのとおり、ぶつからない候補と、指示者が足すと決めたものを足す。
-3. もう一度 `check` を実行し、残っているのが、指示者に聞いているものだけかを確かめる。
+2. 「置くスキル」か「張るリンク」があったプロジェクトごとに、そのリポジトリURLとプロジェクトのフォルダを渡して、`R1`に頼む。
+3. AGENTS.md には、`J4`の答えのとおり、ぶつからない候補と、指示者が足すと決めたものを足す。
+4. もう一度 `check` を実行し、残っているのが、指示者に聞いているものだけかを確かめる。
 
 ## 5. 結果を伝える
 
-1. 作ったときは、チャットへ、作ったフォルダのパスと、clone できたスキル・できなかったスキルを返す。値が無い `.env` のキーと、足りないものがあれば、それも返す。スキルと hooks は、作ったフォルダで新しく会話を始めると効くことを添える。
+1. 作ったときは、チャットへ、作ったフォルダのパスと、置けたスキル・置けなかったスキルを返す。値が無い `.env` のキーと、足りないものがあれば、それも返す。スキルと hooks は、作ったフォルダで新しく会話を始めると効くことを添える。
 2. 反映したときは、チャットへ、プロジェクトごとに足したものと、できなかったことと、指示者に聞いているものを返す。足したものが無いプロジェクトは、名前だけを並べる。
 
 # 中核判断の委任表
@@ -102,7 +106,9 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所>
 
 # 外部手順の依頼表
 
-なし
+| ID | 頼みたい事 | 依頼先 | 欲しい結果 |
+|---|---|---|---|
+| R1 | スキルのリポジトリを、プロジェクトの `.agents/skills/` に置き、`.claude/skills` からリンクを張る | install-skill-app-skill | 置いたスキルと置けなかったスキル、`.claude/skills` のリンクの結果 |
 
 # 取り決めの表
 

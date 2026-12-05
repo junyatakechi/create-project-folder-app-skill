@@ -1,4 +1,4 @@
-# scripts/create.sh が新しいプロジェクトに clone するスキルのリポジトリURL。1行に1つ。
+# 新しいプロジェクトに置くスキルのリポジトリURL。1行に1つ。
 
 ## generic-logic
 https://github.com/junyatakechi/browser-session-generic-logic-skill.git
@@ -13,3 +13,4 @@ https://github.com/junyatakechi/project-management-jayt-core-logic-skill.git
 
 ## app
 https://github.com/junyatakechi/sync-project-skills-app-skill.git
+https://github.com/junyatakechi/install-skill-app-skill.git

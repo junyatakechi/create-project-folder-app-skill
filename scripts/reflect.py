@@ -13,17 +13,17 @@
 check : 何も書き換えず、プロジェクトごとに、足すものとぶつかるものを JSON で返す。
         AGENTS.md は、--keep-section の節を除き、テンプレートにあってプロジェクトに無い節と行を返す（書き換えない）。
 apply : AGENTS.md と、テンプレートと中身が違うファイルを除き、足すものを足す。プロジェクトにあるものは消さず、書き換えない。
-        - skills.txt のスキルのうち、無いものを clone する
         - .env に、.env.example のキーのうち無いものを足す。値は、このスキルを置いたプロジェクトの .env から写す
         - .claude/settings.json と .codex/config.toml に、無い hooks の項目を、重複しないように足す
-        - テンプレートにあってプロジェクトに無いファイル・_archived/・.claude/skills のリンクを置く
+        - テンプレートにあってプロジェクトに無いファイルと _archived/ を置く
+        skills.txt のスキルの clone と .claude/skills のリンクは、apply ではしない。check の「置くスキル」と「張るリンク」を見て、
+        スキルを置くアプリケーションスキルに頼む。
         1つでも失敗したら、終了コード1を返す。
 """
 import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tomllib
 
@@ -312,7 +312,8 @@ def agents_candidates(path, keep):
 def plan(workspace, name, keep):
     p = os.path.join(workspace, name)
     r = {"プロジェクト": name}
-    r["clone するスキル"] = [skill_name(u) for u in skill_urls() if not os.path.exists(os.path.join(p, ".agents", "skills", skill_name(u)))]
+    r["置くスキル"] = [u for u in skill_urls()
+                    if not any(os.path.lexists(os.path.join(p, ".agents", d, skill_name(u))) for d in ("skills", "repos"))]
     r[".env に足すキー"] = [k for k, _ in env_additions(os.path.join(p, ".env"))]
     _, r["settings.json に足す項目"], c1 = merge_settings(os.path.join(p, ".claude", "settings.json"))
     _, r["config.toml に足す項目"], c2 = merge_config(os.path.join(p, ".codex", "config.toml"))
@@ -327,38 +328,18 @@ def plan(workspace, name, keep):
             copy.append(rel)
         elif read(dst) != read(os.path.join(TEMPLATE, rel)):
             differ.append(rel)
-    for d in ("_archived", ".claude/skills"):
-        if not os.path.exists(os.path.join(p, d)):
-            copy.append(d)
+    if not os.path.exists(os.path.join(p, "_archived")):
+        copy.append("_archived")
     r["写すもの"] = copy
+    r["張るリンク"] = [] if os.path.lexists(os.path.join(p, ".claude", "skills")) else [".claude/skills"]
     r["テンプレートと違うもの"] = differ
     r["AGENTS.md に足す候補"] = agents_candidates(os.path.join(p, "AGENTS.md"), keep)
     return r
 
 
-def link_skills(p):
-    p = os.path.normpath(os.path.abspath(p))
-    link, target = os.path.join(p, ".claude", "skills"), os.path.join(p, ".agents", "skills")
-    os.makedirs(os.path.dirname(link), exist_ok=True)
-    if os.name == "nt":
-        # ジャンクションにする。管理者権限も開発者モードも要らない。cmd は / 区切りのパスを読めない
-        r = subprocess.run(["cmd", "/c", "mklink", "/J", link, target], capture_output=True)
-        if r.returncode != 0:
-            raise OSError(r.stderr.decode("cp932", "replace").strip() or f"mklink の終了コード {r.returncode}")
-    else:
-        os.symlink("../.agents/skills", link)
-
-
 def apply(workspace, name):
     p = os.path.join(workspace, name)
     done, failed = [], []
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
-    for u in skill_urls():
-        n = skill_name(u)
-        if os.path.exists(os.path.join(p, ".agents", "skills", n)):
-            continue
-        ok = subprocess.run(["git", "clone", "--quiet", u, os.path.join(p, ".agents", "skills", n)], env=env, stdin=subprocess.DEVNULL).returncode == 0
-        (done if ok else failed).append(f"clone: {n}")
     adds = env_additions(os.path.join(p, ".env"))
     if adds:
         path = os.path.join(p, ".env")
@@ -392,12 +373,6 @@ def apply(workspace, name):
     if not os.path.exists(os.path.join(p, "_archived")):
         os.makedirs(os.path.join(p, "_archived"))
         done.append("置いた: _archived/")
-    if not os.path.exists(os.path.join(p, ".claude", "skills")):
-        try:
-            link_skills(p)
-            done.append("置いた: .claude/skills")
-        except (OSError, subprocess.CalledProcessError) as e:
-            failed.append(f".claude/skills: リンクを張れない（{e}）")
     return {"プロジェクト": name, "したこと": done, "できなかったこと": failed}
 
 
