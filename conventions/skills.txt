@@ -13,4 +13,4 @@ https://github.com/junyatakechi/project-management-jayt-core-logic-skill.git
 
 ## app
 https://github.com/junyatakechi/sync-project-skills-app-skill.git
-https://github.com/junyatakechi/install-skill-app-skill.git
+https://github.com/junyatakechi/install-agent-skill-app-skill.git

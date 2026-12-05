@@ -2,13 +2,13 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.3.0"
+  skill-version: "0.3.1"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
   dependencies: >-
     github:junyatakechi/agent-operation-jayt-core-logic-skill@^2.23.0,
-    github:junyatakechi/install-skill-app-skill@^0.1.0
+    github:junyatakechi/install-agent-skill-app-skill@^0.2.0
 ---
 
 # 目的
@@ -108,7 +108,7 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所>
 
 | ID | 頼みたい事 | 依頼先 | 欲しい結果 |
 |---|---|---|---|
-| R1 | スキルのリポジトリを、プロジェクトの `.agents/skills/` に置き、`.claude/skills` からリンクを張る | install-skill-app-skill | 置いたスキルと置けなかったスキル、`.claude/skills` のリンクの結果 |
+| R1 | スキルのリポジトリを、プロジェクトの `.agents/skills/` に置き、`.claude/skills` からリンクを張る | install-agent-skill-app-skill | 置いたスキルと置けなかったスキル、`.claude/skills` のリンクの結果 |
 
 # 取り決めの表
 
