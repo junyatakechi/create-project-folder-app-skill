@@ -28,11 +28,11 @@ matcher = "Bash"
 
 [[hooks.PostToolUse.hooks]]
 type = "command"
-command = '''python .claude/hooks/inject.py push .agents/skills/agent-operation-jayt-core-logic-skill/references/push-report.md'''
+command = '''python hooks/inject.py push .agents/skills/agent-operation-jayt-core-logic-skill/references/push-report.md'''
 
 # サブエージェントの開始時に、断定する前の確かめ方の判断ファイルを文脈に入れる
 [[hooks.SubagentStart]]
 
 [[hooks.SubagentStart.hooks]]
 type = "command"
-command = '''python .claude/hooks/inject.py subagent .agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md'''
+command = '''python hooks/inject.py subagent .agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md'''

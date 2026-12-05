@@ -17,8 +17,9 @@
 | もの | 新しいプロジェクトでの扱い |
 |---|---|
 | `template/AGENTS.md` | そのまま写す。常に読まれる指示のファイル |
-| `template/.claude/settings.json`・`template/.claude/hooks/` | そのまま写す。Claude Code の hooks |
+| `template/.claude/settings.json` | そのまま写す。Claude Code の hooks |
 | `template/.codex/config.toml` | そのまま写す。Codex の hooks |
+| `template/hooks/` | そのまま写す。Claude Code と Codex の両方の hooks から呼ぶスクリプト |
 | `template/.env.example` | `.env` にして置く（既存のプロジェクトには、無いキーだけを足す）。キーごとの値は、このスキルを置いたプロジェクトのフォルダ直下の `.env` から写す。値はこのスキルに置かない |
 | `skills.txt` | 写さない。新しいプロジェクトの `.agents/skills/` に clone するスキルのリポジトリURLの一覧（1行に1つ。空行と `#` で始まる行は飛ばす） |
 
@@ -28,7 +29,7 @@
 
 | もの | 中身 |
 |---|---|
-| `AGENTS.md`・`.claude/settings.json`・`.claude/hooks/`・`.codex/config.toml` | テンプレートの写し |
+| `AGENTS.md`・`.claude/settings.json`・`.codex/config.toml`・`hooks/` | テンプレートの写し |
 | `.env` | `template/.env.example` のキー。値が無いキーは空 |
 | `.agents/skills/` | `skills.txt` のスキルを clone したフォルダ |
 | `.claude/skills` | `.agents/skills/` へのリンク。Windows ではジャンクション、ほかの OS ではシンボリックリンク |
