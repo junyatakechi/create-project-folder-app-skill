@@ -12,11 +12,13 @@
 
 ## インストール
 
-プロジェクトのフォルダで、`.agents/skills/` にクローンする。
+プロジェクトのフォルダで、Claude Code では `.claude/skills/` に、Codex では `.agents/skills/` にクローンする。
 
 ```bash
-git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .agents/skills/create-project-folder-app-skill
+git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .claude/skills/create-project-folder-app-skill
 ```
+
+Codex では、`.claude/skills/` を `.agents/skills/` に替えてクローンする。
 
 ## セットアップ
 
