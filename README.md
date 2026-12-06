@@ -26,7 +26,6 @@ git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .c
    - `skills.txt`：新しいプロジェクトに置くスキルのリポジトリURL（見本：`skills.txt.example`）
    - `.claude/settings.json`・`.codex/config.toml`：hooks の設定（見本：`settings.json.example`・`config.toml.example`）
    - `AGENTS.md`：常に読まれる指示（見本：`AGENTS.md.example`）
-   - `.env`：置くスキルの `.env.example` のキーの値
 4. 非公開のリポジトリのスキルを clone するなら、gitの認証を済ませる（例：`gh auth login`）。
 
 ## 使い方

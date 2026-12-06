@@ -2,7 +2,7 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.9.0"
+  skill-version: "0.10.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://zenn.dev/jayt/articles/agent-skills-judgment-extraction"
@@ -46,7 +46,7 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 uv run <skill-dir>/scripts/reflect.py apply <作る場所> --project <プロジェクト名> --keep-section <節の名前>
 ```
 
-   - `C1`の導入先の設定から、`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md`・`.env` を作る。出力は、JSON で、「したこと」と「できなかったこと」を持つ。`.env` の値が無いキーは「したこと」に、写し元が無いものは「できなかったこと」に出る。
+   - `C1`の導入先の設定から、`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` を写し、置いたスキルのキーを、値を空にして並べた `.env` を作る。出力は、JSON で、「したこと」と「できなかったこと」を持つ。足したキーは「したこと」に、写し元が無いものは「できなかったこと」に出る。
 
 ## 3. 作ったプロジェクトで、いつものスキルと hooks がすぐ効いてほしい
 
@@ -92,7 +92,7 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所> --keep-section <節�
 
 ## 5. 結果を伝える
 
-1. 作ったときは、チャットへ、作ったフォルダのパスと、置けたスキル・置けなかったスキルを返す。値が無い `.env` のキーと、足りないものがあれば、それも返す。スキルと hooks は、作ったフォルダで新しく会話を始めると効くことを添える。
+1. 作ったときは、チャットへ、作ったフォルダのパスと、置けたスキル・置けなかったスキルを返す。`.env` に足したキー（値は空）と、足りないものがあれば、それも返す。スキルと hooks は、作ったフォルダで新しく会話を始めると効くことを添える。
 2. 反映したときは、チャットへ、プロジェクトごとに足したものと、できなかったことと、指示者に聞いているものを返す。足したものが無いプロジェクトは、名前だけを並べる。
 
 # 中核判断の委任表

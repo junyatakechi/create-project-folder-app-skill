@@ -28,7 +28,6 @@
 | `.claude/settings.json` | そのまま写す（既存のプロジェクトには、無い hooks の項目だけを足す）。Claude Code の hooks | `conventions/settings.json.example` |
 | `.codex/config.toml` | そのまま写す（既存のプロジェクトには、無い hooks の項目だけを足す）。Codex の hooks | `conventions/config.toml.example` |
 | `AGENTS.md`（フォルダ直下） | 写す。プロジェクトのものを残す節は、見出しだけを残して中身を空にする。既存のプロジェクトには、無い節と行を候補として返す。常に読まれる指示のファイル | `conventions/AGENTS.md.example` |
-| `.env`（フォルダ直下） | 新しいプロジェクトに置いた各スキルの `.env.example` のキーを並べ、キーごとの値を、ここから写す（既存のプロジェクトには、無いキーだけを足す）。キーは、置いたスキルが持つ | 各スキルの `.env.example` |
 
 ## 新しいプロジェクトのフォルダの形
 
@@ -36,7 +35,7 @@
 |---|---|
 | `hooks/` | テンプレートの写し |
 | `.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` | このスキルを置いたプロジェクトのものの写し |
-| `.env` | 置いたスキルの `.env.example` のキー。値が無いキーは空 |
+| `.env` | 置いたスキルの `.env.example` のキー。値は空で、写さない（既存のプロジェクトには、無いキーだけを足す） |
 | `.agents/skills/` | `skills.txt` のスキルを置いたフォルダ |
 | `.claude/skills` | `.agents/skills/` へのリンク。Windows ではジャンクション、ほかの OS ではシンボリックリンク |
 | `_archived/` | 空 |

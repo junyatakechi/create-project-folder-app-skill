@@ -6,8 +6,8 @@
 
 テンプレートは、このスキルの conventions/template/（hooks のスクリプト）。
 導入先の設定は、置いたスキルで変わるので、このスキルを置いたプロジェクトのものを使う。
-  skills.txt・.claude/settings.json・.codex/config.toml・AGENTS.md・.env（値）
-.env に置くキーは、プロジェクトに置いた各スキルの .env.example から取る。
+  skills.txt・.claude/settings.json・.codex/config.toml・AGENTS.md
+.env には、プロジェクトに置いた各スキルの .env.example のキーを、値を空にして置く。値は写さない。
 
 呼び方:
   uv run scripts/reflect.py check <作る場所> [--keep-section <節の名前>]...
@@ -18,7 +18,7 @@
 check : 何も書き換えず、プロジェクトごとに、足すものとぶつかるものを JSON で返す。
         AGENTS.md は、--keep-section の節を除き、写し元にあってプロジェクトに無い節と行を返す（書き換えない）。
 apply : AGENTS.md と、テンプレートと中身が違うファイルを除き、足すものを足す。プロジェクトにあるものは消さず、書き換えない。
-        - .env に、置いた各スキルの .env.example のキーのうち無いものを足す。値は、このスキルを置いたプロジェクトの .env から写す
+        - .env に、置いた各スキルの .env.example のキーのうち無いものを、値を空にして足す
         - .claude/settings.json と .codex/config.toml に、写し元にあって無い hooks の項目を、重複しないように足す。
           プロジェクトに無ければ、そのまま写す
         - AGENTS.md がプロジェクトに無ければ、写し元を写す。--keep-section の節は、見出しだけを残して中身を空にする
@@ -37,10 +37,9 @@ import tomllib
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(SKILL, "conventions", "template")
 # このスキルを置いたプロジェクトは、スキルのフォルダの2つ上（.agents/skills/ の親）。
-# .env・skills.txt・hooks の設定・AGENTS.md は、置いたスキルで変わる導入先の設定なので、
+# skills.txt・hooks の設定・AGENTS.md は、置いたスキルで変わる導入先の設定なので、
 # スキルではなく、そのプロジェクトのものを使う
 SOURCE = os.path.normpath(os.path.join(SKILL, "..", "..", ".."))
-SOURCE_ENV = os.path.join(SOURCE, ".env")
 SKILLS_TXT = os.path.join(SOURCE, "skills.txt")
 SOURCE_AGENTS = os.path.join(SOURCE, "AGENTS.md")
 HEADER = re.compile(r"^\s*(\[\[?)\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
@@ -99,16 +98,6 @@ def skill_name(url):
 
 def env_keys(text):
     return [m.group(1) for m in (ENV_KEY.match(x) for x in text.split("\n")) if m]
-
-
-def env_value(key):
-    if not os.path.isfile(SOURCE_ENV):
-        return ""
-    for line in read(SOURCE_ENV).split("\n"):
-        m = ENV_KEY.match(line)
-        if m and m.group(1) == key:
-            return line.split("=", 1)[1].strip()
-    return ""
 
 
 def env_additions(project):
@@ -379,14 +368,10 @@ def apply(workspace, name, keep):
         path = os.path.join(p, ".env")
         text = read(path) if os.path.isfile(path) else ""
         lines = [""] if text.strip() else []
-        empty = []
         for k, comments in adds:
-            v = env_value(k)
-            if not v:
-                empty.append(k)
-            lines += comments + [f"{k}={v}"]
+            lines += comments + [f"{k}="]
         write(path, (text.rstrip("\n") + "\n" if text.strip() else "") + "\n".join(lines) + "\n")
-        done.append(".env: " + "・".join(k for k, _ in adds) + (f"（値が無いキー: {'・'.join(empty)}）" if empty else ""))
+        done.append(".env に足したキー（値は空）: " + "・".join(k for k, _ in adds))
     for rel, merge in ((".claude/settings.json", merge_settings), (".codex/config.toml", merge_config)):
         path = os.path.join(p, rel)
         src = os.path.join(SOURCE, rel)
