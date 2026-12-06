@@ -10,18 +10,20 @@
 .env には、プロジェクトに置いた各スキルの .env.example のキーを、値を空にして置く。値は写さない。
 
 呼び方:
-  uv run scripts/reflect.py check <作る場所> [--keep-section <節の名前>]...
-  uv run scripts/reflect.py apply <作る場所> [--project <プロジェクト名>]... [--keep-section <節の名前>]...
+  uv run scripts/reflect.py check <作る場所>
+  uv run scripts/reflect.py apply <作る場所> [--project <プロジェクト名>]...
+
+AGENTS.md で、`<!-- プロジェクト固有 -->` の行を持つ節は、プロジェクト固有の節とする（印は写し元の AGENTS.md で見る）。
 
 対象のプロジェクトは、<作る場所> の直下で `.agents/skills/` を持つフォルダ。名前が `.` か `_archived` で始まるものは見ない。
 
 check : 何も書き換えず、プロジェクトごとに、足すものとぶつかるものを JSON で返す。
-        AGENTS.md は、--keep-section の節を除き、写し元にあってプロジェクトに無い節と行を返す（書き換えない）。
+        AGENTS.md は、プロジェクト固有の節を除き、写し元にあってプロジェクトに無い節と行を返す（書き換えない）。
 apply : AGENTS.md と、テンプレートと中身が違うファイルを除き、足すものを足す。プロジェクトにあるものは消さず、書き換えない。
         - .env に、置いた各スキルの .env.example のキーのうち無いものを、値を空にして足す
         - .claude/settings.json と .codex/config.toml に、写し元にあって無い hooks の項目を、重複しないように足す。
           プロジェクトに無ければ、そのまま写す
-        - AGENTS.md がプロジェクトに無ければ、写し元を写す。--keep-section の節は、見出しだけを残して中身を空にする
+        - AGENTS.md がプロジェクトに無ければ、写し元を写す。プロジェクト固有の節は、見出しと印だけを残して中身を空にする
         - テンプレートにあってプロジェクトに無いファイルと _archived/ を置く
         skills.txt のスキルの clone と .claude/skills のリンクは、apply ではしない。check の「置くスキル」と「張るリンク」を見て、
         スキルを置くアプリケーションスキルに頼む。.env のキーはスキルから取るので、スキルを置いてから apply する。
@@ -42,6 +44,8 @@ TEMPLATE = os.path.join(SKILL, "conventions", "template")
 SOURCE = os.path.normpath(os.path.join(SKILL, "..", "..", ".."))
 SKILLS_TXT = os.path.join(SOURCE, "skills.txt")
 SOURCE_AGENTS = os.path.join(SOURCE, "AGENTS.md")
+# AGENTS.md で、この行を持つ節はプロジェクト固有として、写し元の中身を写さない
+KEEP_MARK = "<!-- プロジェクト固有 -->"
 HEADER = re.compile(r"^\s*(\[\[?)\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
 ENV_KEY = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
@@ -287,11 +291,19 @@ def sections(text):
     return out
 
 
+def kept_sections():
+    """写し元の AGENTS.md で、プロジェクト固有の印（KEEP_MARK の行）を持つ節の名前。"""
+    if not os.path.isfile(SOURCE_AGENTS):
+        return []
+    return [name for name, lines in sections(read(SOURCE_AGENTS)).items()
+            if any(x.strip() == KEEP_MARK for x in lines[1:])]
+
+
 def agents_source(keep):
-    """写し元の AGENTS.md。keep の節は、見出しだけを残して中身を空にする。"""
+    """写し元の AGENTS.md。keep の節は、見出しと印だけを残して中身を空にする。"""
     out = []
     for name, lines in sections(read(SOURCE_AGENTS)).items():
-        out += lines[:1] + [""] if name in keep else lines
+        out += lines[:1] + [KEEP_MARK, ""] if name in keep else lines
     return "\n".join(out).rstrip("\n") + "\n"
 
 
@@ -417,12 +429,10 @@ def main():
         print(__doc__, file=sys.stderr)
         return 2
     mode, workspace, rest = args[0], args[1], args[2:]
-    keep, only = [], []
+    only = []
     while rest:
         flag = rest.pop(0)
-        if flag == "--keep-section" and rest:
-            keep.append(rest.pop(0))
-        elif flag == "--project" and rest and mode == "apply":
+        if flag == "--project" and rest and mode == "apply":
             only.append(rest.pop(0))
         else:
             print(f"知らない引数です: {flag}", file=sys.stderr)
@@ -431,6 +441,7 @@ def main():
         print(f"作る場所がありません: {workspace}", file=sys.stderr)
         return 1
     names = projects(workspace, only)
+    keep = kept_sections()
     if mode == "check":
         print(json.dumps([plan(workspace, n, keep) for n in names], ensure_ascii=False, indent=2))
         return 0
