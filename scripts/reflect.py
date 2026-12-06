@@ -2,23 +2,29 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""既存のプロジェクトのフォルダに、テンプレート（conventions/template/ と、このスキルを置いたプロジェクトの skills.txt・hooks の設定）を反映する。
+"""プロジェクトのフォルダに、テンプレートと導入先の設定を反映する。新しく作ったフォルダの仕上げにも使う。
+
+テンプレートは、このスキルの conventions/template/（hooks のスクリプト）。
+導入先の設定は、置いたスキルで変わるので、このスキルを置いたプロジェクトのものを使う。
+  skills.txt・.claude/settings.json・.codex/config.toml・AGENTS.md・.env（値）
+.env に置くキーは、プロジェクトに置いた各スキルの .env.example から取る。
 
 呼び方:
   uv run scripts/reflect.py check <作る場所> [--keep-section <節の名前>]...
-  uv run scripts/reflect.py apply <作る場所> [--project <プロジェクト名>]...
+  uv run scripts/reflect.py apply <作る場所> [--project <プロジェクト名>]... [--keep-section <節の名前>]...
 
 対象のプロジェクトは、<作る場所> の直下で `.agents/skills/` を持つフォルダ。名前が `.` か `_archived` で始まるものは見ない。
 
 check : 何も書き換えず、プロジェクトごとに、足すものとぶつかるものを JSON で返す。
-        AGENTS.md は、--keep-section の節を除き、テンプレートにあってプロジェクトに無い節と行を返す（書き換えない）。
+        AGENTS.md は、--keep-section の節を除き、写し元にあってプロジェクトに無い節と行を返す（書き換えない）。
 apply : AGENTS.md と、テンプレートと中身が違うファイルを除き、足すものを足す。プロジェクトにあるものは消さず、書き換えない。
-        - .env に、.env.example のキーのうち無いものを足す。値は、このスキルを置いたプロジェクトの .env から写す
-        - .claude/settings.json と .codex/config.toml に、このスキルを置いたプロジェクトのものにあって無い hooks の項目を、
-          重複しないように足す。プロジェクトに無ければ、そのまま写す
+        - .env に、置いた各スキルの .env.example のキーのうち無いものを足す。値は、このスキルを置いたプロジェクトの .env から写す
+        - .claude/settings.json と .codex/config.toml に、写し元にあって無い hooks の項目を、重複しないように足す。
+          プロジェクトに無ければ、そのまま写す
+        - AGENTS.md がプロジェクトに無ければ、写し元を写す。--keep-section の節は、見出しだけを残して中身を空にする
         - テンプレートにあってプロジェクトに無いファイルと _archived/ を置く
         skills.txt のスキルの clone と .claude/skills のリンクは、apply ではしない。check の「置くスキル」と「張るリンク」を見て、
-        スキルを置くアプリケーションスキルに頼む。
+        スキルを置くアプリケーションスキルに頼む。.env のキーはスキルから取るので、スキルを置いてから apply する。
         1つでも失敗したら、終了コード1を返す。
 """
 import json
@@ -31,12 +37,12 @@ import tomllib
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(SKILL, "conventions", "template")
 # このスキルを置いたプロジェクトは、スキルのフォルダの2つ上（.agents/skills/ の親）。
-# .env・skills.txt・hooks の設定は、置いたスキルで変わる導入先の設定なので、スキルではなく、そのプロジェクトのものを使う
+# .env・skills.txt・hooks の設定・AGENTS.md は、置いたスキルで変わる導入先の設定なので、
+# スキルではなく、そのプロジェクトのものを使う
 SOURCE = os.path.normpath(os.path.join(SKILL, "..", "..", ".."))
 SOURCE_ENV = os.path.join(SOURCE, ".env")
 SKILLS_TXT = os.path.join(SOURCE, "skills.txt")
-# ファイルを写すのではなく、中身を足すもの
-MERGED = {"AGENTS.md", ".env.example"}
+SOURCE_AGENTS = os.path.join(SOURCE, "AGENTS.md")
 HEADER = re.compile(r"^\s*(\[\[?)\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
 ENV_KEY = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
@@ -105,25 +111,25 @@ def env_value(key):
     return ""
 
 
-def env_additions(project_env):
-    """.env.example のキーのうち、プロジェクトの .env に無いものと、その上のコメント。"""
-    example = os.path.join(TEMPLATE, ".env.example")
-    if not os.path.isfile(example):
-        return []
+def env_additions(project):
+    """プロジェクトに置いた各スキルの .env.example のキーのうち、プロジェクトの .env に無いものと、その上に置く見出し。
+    同じキーが2つのスキルにあれば、名前順で先のスキルに置く。"""
+    project_env = os.path.join(project, ".env")
     have = set(env_keys(read(project_env))) if os.path.isfile(project_env) else set()
-    out, comments = [], []
-    for line in read(example).split("\n"):
-        m = ENV_KEY.match(line)
-        if m:
-            if m.group(1) not in have:
-                out.append((m.group(1), list(comments)))
-            comments = []
-        elif line.startswith("#"):
-            comments.append(line)
-        else:
-            comments = []
-    # ファイルの冒頭の説明は、キーの上のコメントとして写さない
-    return [(k, [c for c in cs if c.startswith("# ----")]) for k, cs in out]
+    skills_dir = os.path.join(project, ".agents", "skills")
+    out = []
+    for skill in sorted(os.listdir(skills_dir)) if os.path.isdir(skills_dir) else []:
+        example = os.path.join(skills_dir, skill, ".env.example")
+        if not os.path.isfile(example):
+            continue
+        heading = [f"# ---- {skill}"]
+        for key in env_keys(read(example)):
+            if key in have:
+                continue
+            have.add(key)
+            out.append((key, heading))
+            heading = []
+    return out
 
 
 # ---- hooks の項目の合わせ方（settings.json と config.toml で同じ）
@@ -292,8 +298,16 @@ def sections(text):
     return out
 
 
+def agents_source(keep):
+    """写し元の AGENTS.md。keep の節は、見出しだけを残して中身を空にする。"""
+    out = []
+    for name, lines in sections(read(SOURCE_AGENTS)).items():
+        out += lines[:1] + [""] if name in keep else lines
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
 def agents_candidates(path, keep):
-    tpl = sections(read(os.path.join(TEMPLATE, "AGENTS.md")))
+    tpl = sections(read(SOURCE_AGENTS))
     if not os.path.isfile(path):
         return []
     proj = sections(read(path))
@@ -324,7 +338,7 @@ def plan(workspace, name, keep):
     else:
         r["置くスキル"] = [u for u in urls
                         if not any(os.path.lexists(os.path.join(p, ".agents", d, skill_name(u))) for d in ("skills", "repos"))]
-    r[".env に足すキー"] = [k for k, _ in env_additions(os.path.join(p, ".env"))]
+    r[".env に足すキー"] = [k for k, _ in env_additions(p)]
     copy, differ, missing = [], [], []
     for rel, merge, key in ((".claude/settings.json", merge_settings, "settings.json に足す項目"),
                             (".codex/config.toml", merge_config, "config.toml に足す項目")):
@@ -336,13 +350,13 @@ def plan(workspace, name, keep):
         else:
             _, r[key], c = merge(os.path.join(p, rel))
             differ += c
+    if not os.path.isfile(SOURCE_AGENTS):
+        missing.append("AGENTS.md")
+    elif not os.path.exists(os.path.join(p, "AGENTS.md")):
+        copy.append("AGENTS.md")
     if missing:
-        r["hooks の写し元が無い"] = missing
+        r["写し元が無い"] = missing
     for rel in template_files():
-        if rel in MERGED and os.path.exists(os.path.join(p, rel)):
-            continue
-        if rel == ".env.example":
-            continue
         dst = os.path.join(p, rel)
         if not os.path.exists(dst):
             copy.append(rel)
@@ -353,25 +367,25 @@ def plan(workspace, name, keep):
     r["写すもの"] = copy
     r["張るリンク"] = [] if os.path.lexists(os.path.join(p, ".claude", "skills")) else [".claude/skills"]
     r["テンプレートと違うもの"] = differ
-    r["AGENTS.md に足す候補"] = agents_candidates(os.path.join(p, "AGENTS.md"), keep)
+    r["AGENTS.md に足す候補"] = agents_candidates(os.path.join(p, "AGENTS.md"), keep) if os.path.isfile(SOURCE_AGENTS) else []
     return r
 
 
-def apply(workspace, name):
+def apply(workspace, name, keep):
     p = os.path.join(workspace, name)
     done, failed = [], []
-    adds = env_additions(os.path.join(p, ".env"))
+    adds = env_additions(p)
     if adds:
         path = os.path.join(p, ".env")
         text = read(path) if os.path.isfile(path) else ""
-        lines = [""]
+        lines = [""] if text.strip() else []
         empty = []
         for k, comments in adds:
             v = env_value(k)
             if not v:
                 empty.append(k)
             lines += comments + [f"{k}={v}"]
-        write(path, text.rstrip("\n") + "\n" + "\n".join(lines) + "\n")
+        write(path, (text.rstrip("\n") + "\n" if text.strip() else "") + "\n".join(lines) + "\n")
         done.append(".env: " + "・".join(k for k, _ in adds) + (f"（値が無いキー: {'・'.join(empty)}）" if empty else ""))
     for rel, merge in ((".claude/settings.json", merge_settings), (".codex/config.toml", merge_config)):
         path = os.path.join(p, rel)
@@ -393,8 +407,14 @@ def apply(workspace, name):
             write(path, result)
             done.append(f"{rel}: {len(added)}項目を足した")
         failed += [x for x in conflicts if "足せない" in x]
+    agents = os.path.join(p, "AGENTS.md")
+    if not os.path.isfile(SOURCE_AGENTS):
+        failed.append(f"AGENTS.md: 写し元が無い（{SOURCE_AGENTS}）")
+    elif not os.path.exists(agents):
+        write(agents, agents_source(keep))
+        done.append("写した: AGENTS.md" + (f"（中身を空にした節: {'・'.join(keep)}）" if keep else ""))
     for rel in template_files():
-        if rel == ".env.example" or os.path.exists(os.path.join(p, rel)):
+        if os.path.exists(os.path.join(p, rel)):
             continue
         os.makedirs(os.path.dirname(os.path.join(p, rel)), exist_ok=True)
         shutil.copy2(os.path.join(TEMPLATE, rel), os.path.join(p, rel))
@@ -415,7 +435,7 @@ def main():
     keep, only = [], []
     while rest:
         flag = rest.pop(0)
-        if flag == "--keep-section" and rest and mode == "check":
+        if flag == "--keep-section" and rest:
             keep.append(rest.pop(0))
         elif flag == "--project" and rest and mode == "apply":
             only.append(rest.pop(0))
@@ -429,7 +449,7 @@ def main():
     if mode == "check":
         print(json.dumps([plan(workspace, n, keep) for n in names], ensure_ascii=False, indent=2))
         return 0
-    results = [apply(workspace, n) for n in names]
+    results = [apply(workspace, n, keep) for n in names]
     print(json.dumps(results, ensure_ascii=False, indent=2))
     return 1 if any(r["できなかったこと"] for r in results) else 0
 

@@ -2,7 +2,7 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.8.0"
+  skill-version: "0.9.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://zenn.dev/jayt/articles/agent-skills-judgment-extraction"
@@ -36,10 +36,17 @@ metadata:
 sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 ```
 
-   - 出力は1行に1項目で、「env: 値が無いキー: <キー>...」「hooks: 写し元が無い: <ファイル>」と、最後に「完了: <フォルダ>」。作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。
+   - 出力は「完了: <フォルダ>」。作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。
 4. `C1`の `skills.txt` のリポジトリURLと、作ったフォルダを渡して、`R1`に頼む。空行と `#` で始まる行は渡さない。
    - `skills.txt` が無ければ、スキルを置かずに、無いことを結果に書く。
    - 置けなかったスキルがあっても、作ったフォルダを消さずに残す。
+5. Pythonスクリプトの起動のしかたを`J3`に聞き、AGENTS.md でプロジェクトのものを残す節を`J4`に聞く。その節の名前を `--keep-section` に渡して、次を実行する。`.env` のキーは置いたスキルから取るので、4のあとに実行する。
+
+```bash
+uv run <skill-dir>/scripts/reflect.py apply <作る場所> --project <プロジェクト名> --keep-section <節の名前>
+```
+
+   - `C1`の導入先の設定から、`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md`・`.env` を作る。出力は、JSON で、「したこと」と「できなかったこと」を持つ。`.env` の値が無いキーは「したこと」に、写し元が無いものは「できなかったこと」に出る。
 
 ## 3. 作ったプロジェクトで、いつものスキルと hooks がすぐ効いてほしい
 
@@ -61,7 +68,7 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 uv run <skill-dir>/scripts/reflect.py check <作る場所> --keep-section <節の名前>
 ```
 
-   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。このスキルを置いたプロジェクトのフォルダ直下に `skills.txt` が無ければ、「skills.txt が無い」にそのパスを持ち、「置くスキル」は空になる。`.claude/settings.json` か `.codex/config.toml` が無ければ、「hooks の写し元が無い」にそれを持つ。無いことは結果に書く。
+   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。このスキルを置いたプロジェクトのフォルダ直下に `skills.txt` が無ければ、「skills.txt が無い」にそのパスを持ち、「置くスキル」は空になる。`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` が無ければ、「写し元が無い」にそれを持つ。無いことは結果に書く。「.env に足すキー」は、今置いてあるスキルのものだけで、これから置くスキルのキーは含まない。
 4. `C1`の `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。
 
 ### 4-2. ぶつかるものを指示者に確かめる
@@ -72,14 +79,14 @@ uv run <skill-dir>/scripts/reflect.py check <作る場所> --keep-section <節�
 
 ### 4-3. 足す
 
-1. 次を実行する。AGENTS.md と、テンプレートと違うものには手を付けない。
+1. 「置くスキル」か「張るリンク」があったプロジェクトごとに、そのリポジトリURLとプロジェクトのフォルダを渡して、`R1`に頼む。`.env` のキーは置いたスキルから取るので、2より先に頼む。
+2. 4-1で`J4`に聞いた節の名前を `--keep-section` に渡して、次を実行する。プロジェクトにある AGENTS.md と、テンプレートと違うものには手を付けない。
 
 ```bash
-uv run <skill-dir>/scripts/reflect.py apply <作る場所>
+uv run <skill-dir>/scripts/reflect.py apply <作る場所> --keep-section <節の名前>
 ```
 
    - 出力は、プロジェクトごとの JSON で、「したこと」と「できなかったこと」を持つ。1つでもできなければ、終了コード1を返す。
-2. 「置くスキル」か「張るリンク」があったプロジェクトごとに、そのリポジトリURLとプロジェクトのフォルダを渡して、`R1`に頼む。
 3. AGENTS.md には、`J4`の答えのとおり、ぶつからない候補と、指示者が足すと決めたものを足す。
 4. もう一度 `check` を実行し、残っているのが、指示者に聞いているものだけかを確かめる。
 
@@ -119,7 +126,7 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所>
 
 | ID | 取り決め | 種類 | ファイル |
 |---|---|---|---|
-| C1 | 作る場所と、テンプレートの中身と、プロジェクトのフォルダの形 | 環境の取り決め | [conventions/template.md](conventions/template.md) |
+| C1 | 作る場所と、テンプレートの中身と、導入先の設定と、プロジェクトのフォルダの形 | 環境の取り決め | [conventions/template.md](conventions/template.md) |
 
 # このスキルの設計上の決まりごと
 

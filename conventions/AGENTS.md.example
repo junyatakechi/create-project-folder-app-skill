@@ -1,3 +1,5 @@
+<!-- 見本。実の AGENTS.md は、create-project-folder-app-skill を置いたプロジェクトのフォルダ直下にある。どのスキルに従わせるかは、置いたスキルで変わるので、ここには書かない。プロジェクトのものを残す節は、新しいプロジェクトでは中身を空にして写す。 -->
+
 # フォルダ構成
 
 # _archived フォルダ
@@ -8,5 +10,4 @@
 
 # このプロジェクト内の判断ルール
 
-- スキルを作る・直すときは、`/agent-skills-judgment-extraction-jayt-core-logic-skill` に従う。
-- Notionにアクセスするときは、`/notion-cli-generic-logic-skill`に従う。
+- <場面>ときは、`/<スキル名>` に従う。

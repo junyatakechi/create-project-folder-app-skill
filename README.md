@@ -22,10 +22,12 @@ git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .c
 
 1. 依存するスキルを、このスキルと同じ `skills/` フォルダに並べて置く。
 2. `conventions/template.md` の作る場所と、`conventions/template/` を、自分の環境に合わせて書き替える。
-3. 新しいプロジェクトの `.env` に写す値を、このスキルを置いたプロジェクトのフォルダ直下の `.env` に書く。キーは `conventions/template/.env.example` にある。
-4. 新しいプロジェクトに置くスキルのリポジトリURLを、このスキルを置いたプロジェクトのフォルダ直下の `skills.txt` に書く。書き方は `conventions/skills.txt.example` にある。
-5. 新しいプロジェクトに写す hooks の設定を、このスキルを置いたプロジェクトの `.claude/settings.json` と `.codex/config.toml` に書く。書き方は `conventions/settings.json.example` と `conventions/config.toml.example` にある。
-6. 非公開のリポジトリのスキルを clone するなら、gitの認証を済ませる（例：`gh auth login`）。
+3. このスキルを置いたプロジェクトのフォルダに、新しいプロジェクトへ写す導入先の設定を書く。書き方は、`conventions/` の見本にある。
+   - `skills.txt`：新しいプロジェクトに置くスキルのリポジトリURL（見本：`skills.txt.example`）
+   - `.claude/settings.json`・`.codex/config.toml`：hooks の設定（見本：`settings.json.example`・`config.toml.example`）
+   - `AGENTS.md`：常に読まれる指示（見本：`AGENTS.md.example`）
+   - `.env`：置くスキルの `.env.example` のキーの値
+4. 非公開のリポジトリのスキルを clone するなら、gitの認証を済ませる（例：`gh auth login`）。
 
 ## 使い方
 
