@@ -21,7 +21,7 @@ git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .c
 ## セットアップ
 
 1. 依存するスキルを、このスキルと同じ `skills/` フォルダに並べて置く。
-2. `conventions/template.md` の作る場所と、`conventions/template/` を、自分の環境に合わせて書き替える。
+2. `conventions/template.md` の作る場所を、自分の環境に合わせて書き替える。
 3. このスキルを置いたプロジェクトのフォルダに、新しいプロジェクトへ写す導入先の設定を書く。書き方は、`conventions/` の見本にある。
    - `skills.txt`：新しいプロジェクトに置くスキルのリポジトリURL（見本：`skills.txt.example`）
    - `.claude/settings.json`・`.codex/config.toml`：hooks の設定（見本：`settings.json.example`・`config.toml.example`）

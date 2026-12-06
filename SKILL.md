@@ -2,7 +2,7 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.10.1"
+  skill-version: "0.10.2"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://zenn.dev/jayt/articles/agent-skills-judgment-extraction"
@@ -110,7 +110,7 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所> --keep-section <節�
 | ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
 |---|---|---|---|
 | J2 | 指示者が示したプロジェクト名で、作ってよいか | [project-target.md](references/project-target.md) | 作るか、作らないならその理由と指示者に聞くこと |
-| J4 | 既存のプロジェクトに、テンプレートの何をどう足し、何を指示者に聞くか | [reflect-template.md](references/reflect-template.md) | 残す節の名前と、足すものと、指示者に聞くもの |
+| J4 | プロジェクトに、テンプレートと導入先の設定の何をどう足し、何を指示者に聞くか | [reflect-template.md](references/reflect-template.md) | 残す節の名前と、足すものと、指示者に聞くもの |
 
 # 一般的な業務知識の参照表
 
