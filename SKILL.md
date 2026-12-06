@@ -2,10 +2,10 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.3.2"
+  skill-version: "0.3.3"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
-  design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
+  design-url: "https://zenn.dev/jayt/articles/agent-skills-judgment-extraction"
   dependencies: >-
     github:junyatakechi/agent-operation-jayt-core-logic-skill@^2.23.0,
     github:junyatakechi/install-agent-skill-app-skill@^0.2.0
