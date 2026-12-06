@@ -47,6 +47,16 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/check_links.py');sys.argv=[p];runpy.run_path(p)\""
+          }
+        ]
+      }
     ]
   }
 }
