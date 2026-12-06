@@ -1,0 +1,60 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/<スキル名>/SKILL.md'];runpy.run_path(p)\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/<スキル名>/references/<判断ファイル>.md'];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/user_prompt_submit_main.py');sys.argv=[p]+[];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/post_tool_use_main.py');sys.argv=[p]+['.agents/skills/<スキル名>/references/<判断ファイル>.md'];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/subagent_start_main.py');sys.argv=[p]+['.agents/skills/<スキル名>/references/<判断ファイル>.md'];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/stop_main.py');sys.argv=[p]+['.agents/skills/<スキル名>/references/<判断ファイル>.md'];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ]
+  }
+}

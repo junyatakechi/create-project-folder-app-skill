@@ -2,9 +2,11 @@
 # 作る場所に、新しいプロジェクトのフォルダを作る。
 # このスキルの conventions/template/ の中身を写し、.env.example からは .env を作って、
 # このスキルを置いたプロジェクトのフォルダ直下の .env から、同じキーの値を写す。
+# hooks の設定（.claude/settings.json と .codex/config.toml）は、置いたスキルで変わる導入先の設定なので、
+# テンプレートではなく、このスキルを置いたプロジェクトのものを写す。
 # 空の _archived/ と .agents/skills/ を置く。skills.txt のスキルの clone と .claude/skills のリンクは、ここではしない。
 # 作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。
-# 出力: 1行に1項目。「env: 値が無いキー: <キー>...」と、最後に「完了: <フォルダ>」。
+# 出力: 1行に1項目。「env: 値が無いキー: <キー>...」「hooks: 写し元が無い: <ファイル>」と、最後に「完了: <フォルダ>」。
 # 使い方: sh scripts/create.sh <作る場所> <プロジェクト名>
 set -u
 
@@ -16,7 +18,8 @@ fi
 skill=$(cd "$(dirname "$0")/.." && pwd)
 template="$skill/conventions/template"
 # このスキルを置いたプロジェクトは、スキルのフォルダの2つ上（.agents/skills/ の親）
-source_env="$skill/../../../.env"
+source="$skill/../../.."
+source_env="$source/.env"
 
 if [ ! -d "$1" ]; then
   echo "作る場所がありません: $1" >&2
@@ -47,6 +50,16 @@ for src in "$template"/* "$template"/.[!.]* "$template"/..?*; do
   base=$(basename "$src")
   [ "$base" = ".env.example" ] && continue
   cp -R "$src" "$project/$base" || exit 1
+done
+
+# hooks の設定は、このスキルを置いたプロジェクトのものを写す
+for rel in .claude/settings.json .codex/config.toml; do
+  if [ -f "$source/$rel" ]; then
+    mkdir -p "$project/$(dirname "$rel")" || exit 1
+    cp "$source/$rel" "$project/$rel" || exit 1
+  else
+    echo "hooks: 写し元が無い: $rel"
+  fi
 done
 
 if [ -f "$template/.env.example" ]; then

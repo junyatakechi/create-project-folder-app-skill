@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""既存のプロジェクトのフォルダに、テンプレート（conventions/template/ と、このスキルを置いたプロジェクトの skills.txt）を反映する。
+"""既存のプロジェクトのフォルダに、テンプレート（conventions/template/ と、このスキルを置いたプロジェクトの skills.txt・hooks の設定）を反映する。
 
 呼び方:
   uv run scripts/reflect.py check <作る場所> [--keep-section <節の名前>]...
@@ -14,7 +14,8 @@ check : 何も書き換えず、プロジェクトごとに、足すものとぶ
         AGENTS.md は、--keep-section の節を除き、テンプレートにあってプロジェクトに無い節と行を返す（書き換えない）。
 apply : AGENTS.md と、テンプレートと中身が違うファイルを除き、足すものを足す。プロジェクトにあるものは消さず、書き換えない。
         - .env に、.env.example のキーのうち無いものを足す。値は、このスキルを置いたプロジェクトの .env から写す
-        - .claude/settings.json と .codex/config.toml に、無い hooks の項目を、重複しないように足す
+        - .claude/settings.json と .codex/config.toml に、このスキルを置いたプロジェクトのものにあって無い hooks の項目を、
+          重複しないように足す。プロジェクトに無ければ、そのまま写す
         - テンプレートにあってプロジェクトに無いファイルと _archived/ を置く
         skills.txt のスキルの clone と .claude/skills のリンクは、apply ではしない。check の「置くスキル」と「張るリンク」を見て、
         スキルを置くアプリケーションスキルに頼む。
@@ -30,12 +31,13 @@ import tomllib
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(SKILL, "conventions", "template")
 # このスキルを置いたプロジェクトは、スキルのフォルダの2つ上（.agents/skills/ の親）。
-# .env と skills.txt は導入先の設定なので、スキルではなく、そのプロジェクトのフォルダ直下に置く
-SOURCE = os.path.join(SKILL, "..", "..", "..")
+# .env・skills.txt・hooks の設定は、置いたスキルで変わる導入先の設定なので、スキルではなく、そのプロジェクトのものを使う
+SOURCE = os.path.normpath(os.path.join(SKILL, "..", "..", ".."))
 SOURCE_ENV = os.path.join(SOURCE, ".env")
 SKILLS_TXT = os.path.join(SOURCE, "skills.txt")
+HOOKS_CONFIGS = (".claude/settings.json", ".codex/config.toml")
 # ファイルを写すのではなく、中身を足すもの
-MERGED = {"AGENTS.md", ".claude/settings.json", ".codex/config.toml", ".env.example"}
+MERGED = {"AGENTS.md", ".env.example"}
 HEADER = re.compile(r"^\s*(\[\[?)\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
 ENV_KEY = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
@@ -160,7 +162,7 @@ def describe(added):
 
 
 def merge_settings(path):
-    tpl = json.loads(read(os.path.join(TEMPLATE, ".claude", "settings.json")))
+    tpl = json.loads(read(os.path.join(SOURCE, ".claude", "settings.json")))
     if not os.path.isfile(path):
         return None, [], []
     proj = json.loads(read(path))
@@ -230,7 +232,7 @@ def toml_groups(text):
 
 
 def merge_config(path):
-    tpl_text = read(os.path.join(TEMPLATE, ".codex", "config.toml"))
+    tpl_text = read(os.path.join(SOURCE, ".codex", "config.toml"))
     if not os.path.isfile(path):
         return None, [], []
     text = read(path)
@@ -324,9 +326,19 @@ def plan(workspace, name, keep):
         r["置くスキル"] = [u for u in urls
                         if not any(os.path.lexists(os.path.join(p, ".agents", d, skill_name(u))) for d in ("skills", "repos"))]
     r[".env に足すキー"] = [k for k, _ in env_additions(os.path.join(p, ".env"))]
-    _, r["settings.json に足す項目"], c1 = merge_settings(os.path.join(p, ".claude", "settings.json"))
-    _, r["config.toml に足す項目"], c2 = merge_config(os.path.join(p, ".codex", "config.toml"))
-    copy, differ = [], c1 + c2
+    copy, differ, missing = [], [], []
+    for rel, merge, key in ((".claude/settings.json", merge_settings, "settings.json に足す項目"),
+                            (".codex/config.toml", merge_config, "config.toml に足す項目")):
+        r[key] = []
+        if not os.path.isfile(os.path.join(SOURCE, rel)):
+            missing.append(rel)
+        elif not os.path.exists(os.path.join(p, rel)):
+            copy.append(rel)
+        else:
+            _, r[key], c = merge(os.path.join(p, rel))
+            differ += c
+    if missing:
+        r["hooks の写し元が無い"] = missing
     for rel in template_files():
         if rel in MERGED and os.path.exists(os.path.join(p, rel)):
             continue
@@ -364,6 +376,15 @@ def apply(workspace, name):
         done.append(".env: " + "・".join(k for k, _ in adds) + (f"（値が無いキー: {'・'.join(empty)}）" if empty else ""))
     for rel, merge in ((".claude/settings.json", merge_settings), (".codex/config.toml", merge_config)):
         path = os.path.join(p, rel)
+        src = os.path.join(SOURCE, rel)
+        if not os.path.isfile(src):
+            failed.append(f"{rel}: 写し元が無い（{src}）")
+            continue
+        if not os.path.exists(path):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            shutil.copy2(src, path)
+            done.append(f"写した: {rel}")
+            continue
         try:
             result, added, conflicts = merge(path)
         except (ValueError, tomllib.TOMLDecodeError) as e:

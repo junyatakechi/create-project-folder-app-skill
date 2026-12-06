@@ -2,7 +2,7 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.7.0"
+  skill-version: "0.8.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://zenn.dev/jayt/articles/agent-skills-judgment-extraction"
@@ -36,7 +36,7 @@ metadata:
 sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 ```
 
-   - 出力は1行に1項目で、「env: 値が無いキー: <キー>...」と、最後に「完了: <フォルダ>」。作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。
+   - 出力は1行に1項目で、「env: 値が無いキー: <キー>...」「hooks: 写し元が無い: <ファイル>」と、最後に「完了: <フォルダ>」。作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。
 4. `C1`の `skills.txt` のリポジトリURLと、作ったフォルダを渡して、`R1`に頼む。空行と `#` で始まる行は渡さない。
    - `skills.txt` が無ければ、スキルを置かずに、無いことを結果に書く。
    - 置けなかったスキルがあっても、作ったフォルダを消さずに残す。
@@ -47,7 +47,7 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 
 1. 作ったフォルダを、`C1`の新しいプロジェクトのフォルダの形と見比べる。`.claude/skills/` を通して、置いた各スキルの `SKILL.md` が読めるかと、`AGENTS.md`・`.claude/settings.json`・`.codex/config.toml`・`hooks/`・`.env` があるかを確かめる。
 2. 足りないものがあれば、何が足りないかを結果に書く。
-3. `C1`のテンプレートの `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。合わない所があれば、結果に書く。
+3. `C1`の `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。合わない所があれば、結果に書く。
 
 ## 4. テンプレートを更新したあとに、既存のプロジェクトのフォルダ全部に、skills.txt と conventions/template の内容を反映させたい
 
@@ -61,14 +61,14 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 uv run <skill-dir>/scripts/reflect.py check <作る場所> --keep-section <節の名前>
 ```
 
-   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。このスキルを置いたプロジェクトのフォルダ直下に `skills.txt` が無ければ、「skills.txt が無い」にそのパスを持ち、「置くスキル」は空になる。無いことは結果に書く。
-4. `C1`のテンプレートの `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。
+   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。このスキルを置いたプロジェクトのフォルダ直下に `skills.txt` が無ければ、「skills.txt が無い」にそのパスを持ち、「置くスキル」は空になる。`.claude/settings.json` か `.codex/config.toml` が無ければ、「hooks の写し元が無い」にそれを持つ。無いことは結果に書く。
+4. `C1`の `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。
 
 ### 4-2. ぶつかるものを指示者に確かめる
 
 1. `check` の出力を材料に、`J4`に聞き、AGENTS.md の候補のうちぶつかるものと、テンプレートと違うものを分ける。
 2. ぶつかるものと違うものがあれば、プロジェクトごとにまとめて、チャットで指示者に聞く。指示者が決めるまで、それには手を付けない。
-3. `J5`の答えで、テンプレートの hooks に合わない所があれば、反映する前に、チャットで指示者に伝え、反映するかを聞く。指示者が決めるまで、4-3に進まない。
+3. `J5`の答えで、写す hooks の設定に合わない所があれば、反映する前に、チャットで指示者に伝え、反映するかを聞く。指示者が決めるまで、4-3に進まない。
 
 ### 4-3. 足す
 
@@ -96,7 +96,7 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所>
 |---|---|---|---|
 | J1 | スクリプトを、どのシェルで動かすか | `shell.md` | 使うシェル |
 | J3 | Pythonスクリプトを、どう起動するか | `python-launch.md` | 起動のしかた |
-| J5 | テンプレートの hooks が、どの判断をどの場面に置くかに合っているか | `hooks-placement.md` | 合わない所と、その理由 |
+| J5 | 写す hooks の設定が、どの判断をどの場面に置くかに合っているか | `hooks-placement.md` | 合わない所と、その理由 |
 
 # まだ切り出していない判断の表
 

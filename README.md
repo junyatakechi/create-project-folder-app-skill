@@ -24,7 +24,8 @@ git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .c
 2. `conventions/template.md` の作る場所と、`conventions/template/` を、自分の環境に合わせて書き替える。
 3. 新しいプロジェクトの `.env` に写す値を、このスキルを置いたプロジェクトのフォルダ直下の `.env` に書く。キーは `conventions/template/.env.example` にある。
 4. 新しいプロジェクトに置くスキルのリポジトリURLを、このスキルを置いたプロジェクトのフォルダ直下の `skills.txt` に書く。書き方は `conventions/skills.txt.example` にある。
-5. 非公開のリポジトリのスキルを clone するなら、gitの認証を済ませる（例：`gh auth login`）。
+5. 新しいプロジェクトに写す hooks の設定を、このスキルを置いたプロジェクトの `.claude/settings.json` と `.codex/config.toml` に書く。書き方は `conventions/settings.json.example` と `conventions/config.toml.example` にある。
+6. 非公開のリポジトリのスキルを clone するなら、gitの認証を済ませる（例：`gh auth login`）。
 
 ## 使い方
 
