@@ -9,7 +9,6 @@ https://github.com/junyatakechi/mermaid-generic-logic-skill.git
 https://github.com/junyatakechi/agent-operation-jayt-core-logic-skill.git
 https://github.com/junyatakechi/agent-skills-judgment-extraction-jayt-core-logic-skill.git
 https://github.com/junyatakechi/fact-visualization-jayt-core-logic-skill.git
-https://github.com/junyatakechi/project-management-jayt-core-logic-skill.git
 
 ## app
 https://github.com/junyatakechi/sync-project-skills-app-skill.git
