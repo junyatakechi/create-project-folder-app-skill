@@ -35,7 +35,6 @@ TEMPLATE = os.path.join(SKILL, "conventions", "template")
 SOURCE = os.path.normpath(os.path.join(SKILL, "..", "..", ".."))
 SOURCE_ENV = os.path.join(SOURCE, ".env")
 SKILLS_TXT = os.path.join(SOURCE, "skills.txt")
-HOOKS_CONFIGS = (".claude/settings.json", ".codex/config.toml")
 # ファイルを写すのではなく、中身を足すもの
 MERGED = {"AGENTS.md", ".env.example"}
 HEADER = re.compile(r"^\s*(\[\[?)\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
