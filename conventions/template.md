@@ -19,7 +19,7 @@
 | `template/AGENTS.md` | そのまま写す。常に読まれる指示のファイル |
 | `template/.claude/settings.json` | そのまま写す。Claude Code の hooks |
 | `template/.codex/config.toml` | そのまま写す。Codex の hooks |
-| `template/hooks/` | そのまま写す。hooks から呼ぶスクリプト。`inject.py` は Claude Code と Codex の両方から、`check_links.py` は Claude Code の Stop からだけ呼ぶ |
+| `template/hooks/` | そのまま写す。hooks から呼ぶスクリプト。場面ごとの入口（`<場面>_main.py`）を Claude Code と Codex の両方から呼び、入口が `common.py` と `features/` の機能を呼ぶ |
 | `template/.env.example` | `.env` にして置く（既存のプロジェクトには、無いキーだけを足す）。キーごとの値は、このスキルを置いたプロジェクトのフォルダ直下の `.env` から写す。値はこのスキルに置かない |
 | `skills.txt` | 写さない。新しいプロジェクトの `.agents/skills/` に置くスキルのリポジトリURLの一覧（1行に1つ。空行と `#` で始まる行は飛ばす） |
 

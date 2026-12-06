@@ -6,42 +6,52 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/SKILL.md','rb').read())\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/SKILL.md'];runpy.run_path(p)\""
           },
           {
             "type": "command",
-            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/answer-format.md','rb').read())\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/answer-format.md'];runpy.run_path(p)\""
           },
           {
             "type": "command",
-            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md','rb').read())\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md'];runpy.run_path(p)\""
           },
           {
             "type": "command",
-            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/delegation.md','rb').read())\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/delegation.md'];runpy.run_path(p)\""
           },
           {
             "type": "command",
-            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/report.md','rb').read())\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/report.md'];runpy.run_path(p)\""
           },
           {
             "type": "command",
-            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/dependency.md','rb').read())\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/dependency.md'];runpy.run_path(p)\""
           },
           {
             "type": "command",
-            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/mistake-learning.md','rb').read())\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/session_start_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/mistake-learning.md'];runpy.run_path(p)\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/user_prompt_submit_main.py');sys.argv=[p]+[];runpy.run_path(p)\""
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|PowerShell",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/inject.py');sys.argv=[p]+['push', '.agents/skills/agent-operation-jayt-core-logic-skill/references/git-github.md'];runpy.run_path(p)\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/post_tool_use_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/git-github.md'];runpy.run_path(p)\""
           }
         ]
       }
@@ -51,7 +61,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/inject.py');sys.argv=[p]+['subagent', '.agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md'];runpy.run_path(p)\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/subagent_start_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/assertion.md'];runpy.run_path(p)\""
           }
         ]
       }
@@ -61,7 +71,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/check_links.py');sys.argv=[p];runpy.run_path(p)\""
+            "command": "python -c \"import os,sys,runpy;p=os.path.join(os.environ['CLAUDE_PROJECT_DIR'],'hooks/stop_main.py');sys.argv=[p]+['.agents/skills/agent-operation-jayt-core-logic-skill/references/retrospective.md'];runpy.run_path(p)\""
           }
         ]
       }
