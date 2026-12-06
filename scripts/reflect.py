@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""既存のプロジェクトのフォルダに、テンプレート（conventions/template/ と conventions/skills.txt）を反映する。
+"""既存のプロジェクトのフォルダに、テンプレート（conventions/template/ と、このスキルを置いたプロジェクトの skills.txt）を反映する。
 
 呼び方:
   uv run scripts/reflect.py check <作る場所> [--keep-section <節の名前>]...
@@ -29,9 +29,11 @@ import tomllib
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(SKILL, "conventions", "template")
-SKILLS_TXT = os.path.join(SKILL, "conventions", "skills.txt")
-# このスキルを置いたプロジェクトは、スキルのフォルダの2つ上（.agents/skills/ の親）
-SOURCE_ENV = os.path.join(SKILL, "..", "..", "..", ".env")
+# このスキルを置いたプロジェクトは、スキルのフォルダの2つ上（.agents/skills/ の親）。
+# .env と skills.txt は導入先の設定なので、スキルではなく、そのプロジェクトのフォルダ直下に置く
+SOURCE = os.path.join(SKILL, "..", "..", "..")
+SOURCE_ENV = os.path.join(SOURCE, ".env")
+SKILLS_TXT = os.path.join(SOURCE, "skills.txt")
 # ファイルを写すのではなく、中身を足すもの
 MERGED = {"AGENTS.md", ".claude/settings.json", ".codex/config.toml", ".env.example"}
 HEADER = re.compile(r"^\s*(\[\[?)\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
@@ -70,6 +72,8 @@ def template_files():
 
 
 def skill_urls():
+    if not os.path.isfile(SKILLS_TXT):
+        return None
     urls = []
     for line in read(SKILLS_TXT).split("\n"):
         line = line.strip()
@@ -312,8 +316,13 @@ def agents_candidates(path, keep):
 def plan(workspace, name, keep):
     p = os.path.join(workspace, name)
     r = {"プロジェクト": name}
-    r["置くスキル"] = [u for u in skill_urls()
-                    if not any(os.path.lexists(os.path.join(p, ".agents", d, skill_name(u))) for d in ("skills", "repos"))]
+    urls = skill_urls()
+    if urls is None:
+        r["置くスキル"] = []
+        r["skills.txt が無い"] = os.path.normpath(SKILLS_TXT)
+    else:
+        r["置くスキル"] = [u for u in urls
+                        if not any(os.path.lexists(os.path.join(p, ".agents", d, skill_name(u))) for d in ("skills", "repos"))]
     r[".env に足すキー"] = [k for k, _ in env_additions(os.path.join(p, ".env"))]
     _, r["settings.json に足す項目"], c1 = merge_settings(os.path.join(p, ".claude", "settings.json"))
     _, r["config.toml に足す項目"], c2 = merge_config(os.path.join(p, ".codex", "config.toml"))

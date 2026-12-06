@@ -2,7 +2,7 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.6.2"
+  skill-version: "0.7.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://zenn.dev/jayt/articles/agent-skills-judgment-extraction"
@@ -38,6 +38,7 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 
    - 出力は1行に1項目で、「env: 値が無いキー: <キー>...」と、最後に「完了: <フォルダ>」。作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。
 4. `C1`の `skills.txt` のリポジトリURLと、作ったフォルダを渡して、`R1`に頼む。空行と `#` で始まる行は渡さない。
+   - `skills.txt` が無ければ、スキルを置かずに、無いことを結果に書く。
    - 置けなかったスキルがあっても、作ったフォルダを消さずに残す。
 
 ## 3. 作ったプロジェクトで、いつものスキルと hooks がすぐ効いてほしい
@@ -60,7 +61,7 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 uv run <skill-dir>/scripts/reflect.py check <作る場所> --keep-section <節の名前>
 ```
 
-   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。
+   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。このスキルを置いたプロジェクトのフォルダ直下に `skills.txt` が無ければ、「skills.txt が無い」にそのパスを持ち、「置くスキル」は空になる。無いことは結果に書く。
 4. `C1`のテンプレートの `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。
 
 ### 4-2. ぶつかるものを指示者に確かめる

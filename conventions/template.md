@@ -12,7 +12,7 @@
 
 ## テンプレートの中身
 
-正は、このスキルの `conventions/template/` と `conventions/skills.txt`。
+正は、このスキルの `conventions/template/` と、このスキルを置いたプロジェクトのフォルダ直下の `skills.txt`。`skills.txt` は `.env` と同じく導入先の設定で、このスキルには見本の `conventions/skills.txt.example` だけを置く。
 
 | もの | 新しいプロジェクトでの扱い |
 |---|---|
@@ -21,7 +21,7 @@
 | `template/.codex/config.toml` | そのまま写す。Codex の hooks |
 | `template/hooks/` | そのまま写す。hooks から呼ぶスクリプト。場面ごとの入口（`<場面>_main.py`）を Claude Code と Codex の両方から呼び、入口が `common.py` と `features/` の機能を呼ぶ |
 | `template/.env.example` | `.env` にして置く（既存のプロジェクトには、無いキーだけを足す）。キーごとの値は、このスキルを置いたプロジェクトのフォルダ直下の `.env` から写す。値はこのスキルに置かない |
-| `skills.txt` | 写さない。新しいプロジェクトの `.agents/skills/` に置くスキルのリポジトリURLの一覧（1行に1つ。空行と `#` で始まる行は飛ばす） |
+| `skills.txt`（このスキルを置いたプロジェクトのフォルダ直下） | 写さない。新しいプロジェクトの `.agents/skills/` に置くスキルのリポジトリURLの一覧（1行に1つ。空行と `#` で始まる行は飛ばす）。書き方は `conventions/skills.txt.example` にある。一覧はこのスキルに置かない |
 
 `template/` に足したものは、そのまま写される。
 
