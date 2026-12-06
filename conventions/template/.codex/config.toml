@@ -22,6 +22,10 @@ command = '''python -c "import sys;sys.stdout.buffer.write(open('.agents/skills/
 type = "command"
 command = '''python -c "import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/report.md','rb').read())"'''
 
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = '''python -c "import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/dependency.md','rb').read())"'''
+
 # push のあとに、pushしたあとの報告を含む、gitとGitHubの判断ファイルを文脈に入れる
 [[hooks.PostToolUse]]
 matcher = "Bash"

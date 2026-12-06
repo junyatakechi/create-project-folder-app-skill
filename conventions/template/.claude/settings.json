@@ -23,6 +23,10 @@
           {
             "type": "command",
             "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/report.md','rb').read())\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import sys;sys.stdout.buffer.write(open('.agents/skills/agent-operation-jayt-core-logic-skill/references/dependency.md','rb').read())\""
           }
         ]
       }
