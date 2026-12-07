@@ -2,7 +2,7 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.13.1"
+  skill-version: "0.14.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://zenn.dev/jayt/articles/agent-skills-judgment-extraction"
@@ -46,7 +46,7 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 uv run <skill-dir>/scripts/reflect.py apply <作る場所> --project <プロジェクト名>
 ```
 
-   - `C1`の導入先の設定から、`skills.txt`・`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` を写し（`AGENTS.md` のプロジェクト固有の節は、`J4`の答えのとおり中身を空にする）、置いたスキルのキーを、値を空にして並べた `.env` を作る。出力は、JSON で、「したこと」と「できなかったこと」を持つ。足したキーは「したこと」に、写し元が無いものは「できなかったこと」に出る。
+   - `C1`の導入先の設定から、`skills.txt`・`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` を写し（`AGENTS.md` の何を写すかは、`J4`の答えのとおり）、置いたスキルのキーを、値を空にして並べた `.env` を作る。出力は、JSON で、「したこと」と「できなかったこと」を持つ。足したキーは「したこと」に、写し元が無いものは「できなかったこと」に出る。
 
 ## 3. 作ったプロジェクトで、いつものスキルと hooks がすぐ効いてほしい
 
@@ -68,7 +68,7 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所> --project <プロジ�
 uv run <skill-dir>/scripts/reflect.py check <作る場所>
 ```
 
-   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。このスキルを置いたプロジェクトのフォルダ直下に `skills.txt` が無ければ、「skills.txt が無い」にそのパスを持ち、「置くスキル」は空になる。`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` が無ければ、「写し元が無い」にそれを持つ。無いことは結果に書く。「.env に足すキー」は、今置いてあるスキルのものだけで、これから置くスキルのキーは含まない。
+   - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。このスキルを置いたプロジェクトのフォルダ直下に `skills.txt` が無ければ、「skills.txt が無い」にそのパスを持ち、「置くスキル」は空になる。`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` が無いか、`AGENTS.md` にプロジェクト固有の線が無ければ、「写し元が無い」にそれを持つ。無いことは結果に書く。「.env に足すキー」は、今置いてあるスキルのものだけで、これから置くスキルのキーは含まない。
 4. `C1`の `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。
 
 ### 4-2. ぶつかるものを指示者に確かめる

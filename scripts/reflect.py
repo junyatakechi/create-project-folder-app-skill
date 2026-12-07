@@ -13,17 +13,18 @@
   uv run scripts/reflect.py check <作る場所>
   uv run scripts/reflect.py apply <作る場所> [--project <プロジェクト名>]...
 
-AGENTS.md で、`<!-- プロジェクト固有 -->` の行を持つ節は、プロジェクト固有の節とする（印は写し元の AGENTS.md で見る）。
+AGENTS.md は、線（OWN_LINE の行）で上下に分ける。線より上は引き継ぎ、線より下はプロジェクト固有で引き継がない。
 
 対象のプロジェクトは、<作る場所> の直下で `.agents/skills/` を持つフォルダ。名前が `.` か `_archived` で始まるものは見ない。
 
 check : 何も書き換えず、プロジェクトごとに、足すものとぶつかるものを JSON で返す。
-        AGENTS.md は、プロジェクト固有の節を除き、写し元にあってプロジェクトに無い節と行を返す（書き換えない）。
+        AGENTS.md は、線より上だけを見比べ、写し元にあってプロジェクトに無い節と行を返す（書き換えない）。
+        プロジェクトの AGENTS.md に線が無ければ、「テンプレートと違うもの」に出す。
 apply : AGENTS.md と、テンプレートと中身が違うファイルを除き、足すものを足す。プロジェクトにあるものは消さず、書き換えない。
         - .env に、置いた各スキルの .env.example のキーのうち無いものを、値を空にして足す
         - .claude/settings.json と .codex/config.toml に、写し元にあって無い hooks の項目を、重複しないように足す。
           プロジェクトに無ければ、そのまま写す
-        - AGENTS.md がプロジェクトに無ければ、写し元を写す。プロジェクト固有の節は、見出しと印だけを残して中身を空にする
+        - AGENTS.md がプロジェクトに無ければ、写し元を写す。線より下は、節の見出しだけを写す。写し元に線が無ければ、写さない
         - skills.txt がプロジェクトに無ければ、そのまま写す。あって中身が違えば、check の「テンプレートと違うもの」に出し、書き換えない
         - テンプレートにあってプロジェクトに無いファイルと _archived/ を置く
         skills.txt のスキルの clone と .claude/skills のリンクは、apply ではしない。check の「置くスキル」と「張るリンク」を見て、
@@ -45,8 +46,9 @@ TEMPLATE = os.path.join(SKILL, "conventions", "template")
 SOURCE = os.path.normpath(os.path.join(SKILL, "..", "..", ".."))
 SKILLS_TXT = os.path.join(SOURCE, "skills.txt")
 SOURCE_AGENTS = os.path.join(SOURCE, "AGENTS.md")
-# AGENTS.md で、この行を持つ節はプロジェクト固有として、写し元の中身を写さない
-KEEP_MARK = "<!-- プロジェクト固有 -->"
+# AGENTS.md で、この行より下はプロジェクト固有として、写し元の中身を写さない
+OWN_LINE = "<!-- ここから下はプロジェクト固有。新しいプロジェクトに引き継がない -->"
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 HEADER = re.compile(r"^\s*(\[\[?)\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
 ENV_KEY = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
@@ -280,48 +282,66 @@ def merge_config(path):
 # ---- AGENTS.md は、足す候補を返すだけで書き換えない
 
 
-def sections(text):
-    out, name = {}, ""
-    out[name] = []
+def marked_lines(text):
+    """行と、その行が節の見出し（`# ` で始まる行）かどうか。コードブロックの中の `# ` は見出しにしない。"""
+    fence = None
     for line in text.split("\n"):
-        if line.startswith("# "):
+        m = FENCE.match(line)
+        if m and fence is None:
+            fence = m.group(1)
+        elif m and m.group(1).startswith(fence) and not line.strip().strip(fence[0]):
+            fence = None
+        yield line, fence is None and line.startswith("# ")
+
+
+def sections(text):
+    out, name = {"": []}, ""
+    for line, heading in marked_lines(text):
+        if heading:
             name = line[2:].strip()
-            out[name] = [line]
-        else:
-            out[name].append(line)
+        out.setdefault(name, []).append(line)
     return out
 
 
-def kept_sections():
-    """写し元の AGENTS.md で、プロジェクト固有の印（KEEP_MARK の行）を持つ節の名前。"""
+def split_agents(text):
+    """AGENTS.md を、線（OWN_LINE の行）の上（引き継ぐ）と下（プロジェクト固有）に分ける。線が無ければ、下は None。"""
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if line.strip() == OWN_LINE:
+            return "\n".join(lines[:i]), "\n".join(lines[i + 1 :])
+    return text, None
+
+
+def agents_problem():
+    """写し元の AGENTS.md を使えないわけ。使えるなら None。線が無いと、固有の中身まで写るので使わない。"""
     if not os.path.isfile(SOURCE_AGENTS):
-        return []
-    return [name for name, lines in sections(read(SOURCE_AGENTS)).items()
-            if any(x.strip() == KEEP_MARK for x in lines[1:])]
+        return f"写し元が無い（{SOURCE_AGENTS}）"
+    if split_agents(read(SOURCE_AGENTS))[1] is None:
+        return f"写し元に、プロジェクト固有の線「{OWN_LINE}」が無い（{SOURCE_AGENTS}）"
+    return None
 
 
-def agents_source(keep):
-    """写し元の AGENTS.md。keep の節は、見出しと印だけを残して中身を空にする。"""
-    out = []
-    for name, lines in sections(read(SOURCE_AGENTS)).items():
-        out += lines[:1] + [KEEP_MARK, ""] if name in keep else lines
-    return "\n".join(out).rstrip("\n") + "\n"
+def agents_source():
+    """新しいプロジェクトに置く AGENTS.md。線より上はそのまま、下は節の見出しだけにする。"""
+    upper, lower = split_agents(read(SOURCE_AGENTS))
+    heads = [line for line, heading in marked_lines(lower) if heading]
+    return "\n\n".join(x for x in [upper.strip("\n"), OWN_LINE, *heads] if x) + "\n"
 
 
-def agents_candidates(path, keep):
-    tpl = sections(read(SOURCE_AGENTS))
+def agents_candidates(path):
+    """写し元の線より上にあって、プロジェクトの線より上に無い節と行。プロジェクトに線が無ければ、全体と見比べる。"""
     if not os.path.isfile(path):
         return []
-    proj = sections(read(path))
+    proj = sections(split_agents(read(path))[0])
     out = []
-    for name, lines in tpl.items():
-        if name in keep or (name == "" and not any(x.strip() for x in lines)):
+    for name, lines in sections(split_agents(read(SOURCE_AGENTS))[0]).items():
+        if name == "" and not any(x.strip() for x in lines):
             continue
         if name not in proj:
             out.append({"節": name, "足す節": "\n".join(lines).strip()})
             continue
         have = {x.strip() for x in proj[name]}
-        missing = [x for x in lines[1:] if x.strip() and x.strip() not in have]
+        missing = [x for x in lines if x.strip() and x.strip() not in have]
         if missing:
             out.append({"節": name, "足す行": missing, "プロジェクトの節": "\n".join(proj[name]).strip()})
     return out
@@ -330,7 +350,7 @@ def agents_candidates(path, keep):
 # ---- まとめ
 
 
-def plan(workspace, name, keep):
+def plan(workspace, name):
     p = os.path.join(workspace, name)
     r = {"プロジェクト": name}
     urls = skill_urls()
@@ -352,10 +372,14 @@ def plan(workspace, name, keep):
         else:
             _, r[key], c = merge(os.path.join(p, rel))
             differ += c
-    if not os.path.isfile(SOURCE_AGENTS):
-        missing.append("AGENTS.md")
-    elif not os.path.exists(os.path.join(p, "AGENTS.md")):
+    agents = os.path.join(p, "AGENTS.md")
+    problem = agents_problem()
+    if problem:
+        missing.append(f"AGENTS.md: {problem}")
+    elif not os.path.exists(agents):
         copy.append("AGENTS.md")
+    elif split_agents(read(agents))[1] is None:
+        differ.append("AGENTS.md（プロジェクト固有の線が無い）")
     if missing:
         r["写し元が無い"] = missing
     if urls is not None:
@@ -375,11 +399,11 @@ def plan(workspace, name, keep):
     r["写すもの"] = copy
     r["張るリンク"] = [] if os.path.lexists(os.path.join(p, ".claude", "skills")) else [".claude/skills"]
     r["テンプレートと違うもの"] = differ
-    r["AGENTS.md に足す候補"] = agents_candidates(os.path.join(p, "AGENTS.md"), keep) if os.path.isfile(SOURCE_AGENTS) else []
+    r["AGENTS.md に足す候補"] = [] if problem else agents_candidates(agents)
     return r
 
 
-def apply(workspace, name, keep):
+def apply(workspace, name):
     p = os.path.join(workspace, name)
     done, failed = [], []
     adds = env_additions(p)
@@ -412,11 +436,12 @@ def apply(workspace, name, keep):
             done.append(f"{rel}: {len(added)}項目を足した")
         failed += [x for x in conflicts if "足せない" in x]
     agents = os.path.join(p, "AGENTS.md")
-    if not os.path.isfile(SOURCE_AGENTS):
-        failed.append(f"AGENTS.md: 写し元が無い（{SOURCE_AGENTS}）")
+    problem = agents_problem()
+    if problem:
+        failed.append(f"AGENTS.md: {problem}")
     elif not os.path.exists(agents):
-        write(agents, agents_source(keep))
-        done.append("写した: AGENTS.md" + (f"（中身を空にした節: {'・'.join(keep)}）" if keep else ""))
+        write(agents, agents_source())
+        done.append("写した: AGENTS.md（プロジェクト固有の線より下は、見出しだけ）")
     skills_txt = os.path.join(p, "skills.txt")
     if not os.path.isfile(SKILLS_TXT):
         failed.append(f"skills.txt: 写し元が無い（{SKILLS_TXT}）")
@@ -454,11 +479,10 @@ def main():
         print(f"作る場所がありません: {workspace}", file=sys.stderr)
         return 1
     names = projects(workspace, only)
-    keep = kept_sections()
     if mode == "check":
-        print(json.dumps([plan(workspace, n, keep) for n in names], ensure_ascii=False, indent=2))
+        print(json.dumps([plan(workspace, n) for n in names], ensure_ascii=False, indent=2))
         return 0
-    results = [apply(workspace, n, keep) for n in names]
+    results = [apply(workspace, n) for n in names]
     print(json.dumps(results, ensure_ascii=False, indent=2))
     return 1 if any(r["できなかったこと"] for r in results) else 0
 

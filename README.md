@@ -24,7 +24,7 @@ git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .c
 2. このスキルを置いたプロジェクトのフォルダに、新しいプロジェクトへ写す導入先の設定を書く。書き方は、`conventions/` の見本にある。
    - `skills.txt`：新しいプロジェクトに置くスキルのリポジトリURL（見本：`skills.txt.example`）
    - `.claude/settings.json`・`.codex/config.toml`：hooks の設定（見本：`settings.json.example`・`config.toml.example`）
-   - `AGENTS.md`：常に読まれる指示（見本：`AGENTS.md.example`）
+   - `AGENTS.md`：常に読まれる指示。新しいプロジェクトに引き継ぐものを、見本にある線の上に、引き継がないものを線の下に書く。線が無いと写されない（見本：`AGENTS.md.example`）
 3. 非公開のリポジトリのスキルを clone するなら、gitの認証を済ませる（例：`gh auth login`）。
 
 ## 使い方
