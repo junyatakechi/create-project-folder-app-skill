@@ -2,7 +2,7 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.12.0"
+  skill-version: "0.13.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "7.0.2"
   design-url: "https://zenn.dev/jayt/articles/agent-skills-judgment-extraction"
@@ -46,13 +46,13 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 uv run <skill-dir>/scripts/reflect.py apply <作る場所> --project <プロジェクト名>
 ```
 
-   - `C1`の導入先の設定から、`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` を写し（`AGENTS.md` のプロジェクト固有の節は、`J4`の答えのとおり中身を空にする）、置いたスキルのキーを、値を空にして並べた `.env` を作る。出力は、JSON で、「したこと」と「できなかったこと」を持つ。足したキーは「したこと」に、写し元が無いものは「できなかったこと」に出る。
+   - `C1`の導入先の設定から、`skills.txt`・`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` を写し（`AGENTS.md` のプロジェクト固有の節は、`J4`の答えのとおり中身を空にする）、置いたスキルのキーを、値を空にして並べた `.env` を作る。出力は、JSON で、「したこと」と「できなかったこと」を持つ。足したキーは「したこと」に、写し元が無いものは「できなかったこと」に出る。
 
 ## 3. 作ったプロジェクトで、いつものスキルと hooks がすぐ効いてほしい
 
 ### 3-1. 作ったフォルダの形を確かめる
 
-1. 作ったフォルダを、`C1`の新しいプロジェクトのフォルダの形と見比べる。`.claude/skills/` を通して、置いた各スキルの `SKILL.md` が読めるかと、`AGENTS.md`・`.claude/settings.json`・`.codex/config.toml`・`hooks/`・`.env` があるかを確かめる。
+1. 作ったフォルダを、`C1`の新しいプロジェクトのフォルダの形と見比べる。`.claude/skills/` を通して、置いた各スキルの `SKILL.md` が読めるかと、`skills.txt`・`AGENTS.md`・`.claude/settings.json`・`.codex/config.toml`・`hooks/`・`.env` があるかを確かめる。
 2. 足りないものがあれば、何が足りないかを結果に書く。
 3. `C1`の `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。合わない所があれば、結果に書く。
 

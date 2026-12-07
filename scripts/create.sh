@@ -1,7 +1,7 @@
 #!/bin/sh
 # 作る場所に、新しいプロジェクトのフォルダを作る。
 # このスキルの conventions/template/ の中身（hooks のスクリプト）を写し、空の _archived/ と .agents/skills/ を置く。
-# 置いたスキルで変わる導入先の設定（.claude/settings.json・.codex/config.toml・AGENTS.md・.env）は、ここでは作らない。
+# 置いたスキルで変わる導入先の設定（skills.txt・.claude/settings.json・.codex/config.toml・AGENTS.md・.env）は、ここでは作らない。
 # スキルを置いてから、scripts/reflect.py apply で、このスキルを置いたプロジェクトのものから作る。
 # skills.txt のスキルの clone と .claude/skills のリンクも、ここではしない。
 # 作る先がすでにあるか、使えない名前なら、何も作らずに終了コード1を返す。

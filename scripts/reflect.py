@@ -24,6 +24,7 @@ apply : AGENTS.md と、テンプレートと中身が違うファイルを除�
         - .claude/settings.json と .codex/config.toml に、写し元にあって無い hooks の項目を、重複しないように足す。
           プロジェクトに無ければ、そのまま写す
         - AGENTS.md がプロジェクトに無ければ、写し元を写す。プロジェクト固有の節は、見出しと印だけを残して中身を空にする
+        - skills.txt がプロジェクトに無ければ、そのまま写す。あって中身が違えば、check の「テンプレートと違うもの」に出し、書き換えない
         - テンプレートにあってプロジェクトに無いファイルと _archived/ を置く
         skills.txt のスキルの clone と .claude/skills のリンクは、apply ではしない。check の「置くスキル」と「張るリンク」を見て、
         スキルを置くアプリケーションスキルに頼む。.env のキーはスキルから取るので、スキルを置いてから apply する。
@@ -357,6 +358,12 @@ def plan(workspace, name, keep):
         copy.append("AGENTS.md")
     if missing:
         r["写し元が無い"] = missing
+    if urls is not None:
+        dst = os.path.join(p, "skills.txt")
+        if not os.path.exists(dst):
+            copy.append("skills.txt")
+        elif read(dst) != read(SKILLS_TXT):
+            differ.append("skills.txt")
     for rel in template_files():
         dst = os.path.join(p, rel)
         if not os.path.exists(dst):
@@ -410,6 +417,12 @@ def apply(workspace, name, keep):
     elif not os.path.exists(agents):
         write(agents, agents_source(keep))
         done.append("写した: AGENTS.md" + (f"（中身を空にした節: {'・'.join(keep)}）" if keep else ""))
+    skills_txt = os.path.join(p, "skills.txt")
+    if not os.path.isfile(SKILLS_TXT):
+        failed.append(f"skills.txt: 写し元が無い（{SKILLS_TXT}）")
+    elif not os.path.exists(skills_txt):
+        shutil.copy2(SKILLS_TXT, skills_txt)
+        done.append("写した: skills.txt")
     for rel in template_files():
         if os.path.exists(os.path.join(p, rel)):
             continue

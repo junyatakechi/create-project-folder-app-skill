@@ -24,7 +24,7 @@
 
 | もの（このスキルを置いたプロジェクトのもの） | 新しいプロジェクトでの扱い | 見本 |
 |---|---|---|
-| `skills.txt`（フォルダ直下） | 写さない。新しいプロジェクトの `.agents/skills/` に置くスキルのリポジトリURLの一覧（1行に1つ。空行と `#` で始まる行は飛ばす） | `conventions/skills.txt.example` |
+| `skills.txt`（フォルダ直下） | そのまま写す（既存のプロジェクトには、無ければ写す）。新しいプロジェクトの `.agents/skills/` に置くスキルのリポジトリURLの一覧（1行に1つ。空行と `#` で始まる行は飛ばす） | `conventions/skills.txt.example` |
 | `.claude/settings.json` | そのまま写す（既存のプロジェクトには、無い hooks の項目だけを足す）。Claude Code の hooks | `conventions/settings.json.example` |
 | `.codex/config.toml` | そのまま写す（既存のプロジェクトには、無い hooks の項目だけを足す）。Codex の hooks | `conventions/config.toml.example` |
 | `AGENTS.md`（フォルダ直下） | 写す。見出しのすぐ下に `<!-- プロジェクト固有 -->` の行を置いた節は、プロジェクト固有の節で、見出しと印だけを写して中身を空にする。既存のプロジェクトには、プロジェクト固有の節を除き、無い節と行を候補として返す。常に読まれる指示のファイル。印の正は、`scripts/reflect.py` の `KEEP_MARK` | `conventions/AGENTS.md.example` |
@@ -34,7 +34,7 @@
 | もの | 中身 |
 |---|---|
 | `hooks/` | テンプレートの写し |
-| `.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` | このスキルを置いたプロジェクトのものの写し |
+| `skills.txt`・`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` | このスキルを置いたプロジェクトのものの写し |
 | `.env` | 置いたスキルの `.env.example` のキー。値は空で、写さない（既存のプロジェクトには、無いキーだけを足す） |
 | `.agents/skills/` | `skills.txt` のスキルを置いたフォルダ |
 | `.claude/skills` | `.agents/skills/` へのリンク。Windows ではジャンクション、ほかの OS ではシンボリックリンク |
