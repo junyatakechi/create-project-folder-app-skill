@@ -35,9 +35,9 @@ command = '''python hooks/post_tool_use_main.py .agents/skills/<スキル名>/re
 type = "command"
 command = '''python hooks/subagent_start_main.py .agents/skills/<スキル名>/references/<判断ファイル>.md'''
 
-# 書き終えたときに、1回の応答で2回まで止める。1回目は渡した判断ファイルと開けないリンク、2回目は開けないリンクだけ
+# 書き終えたときに、開けないリンクがあれば止める。1回の応答で2回まで
 [[hooks.Stop]]
 
 [[hooks.Stop.hooks]]
 type = "command"
-command = '''python hooks/stop_main.py .agents/skills/<スキル名>/references/<判断ファイル>.md'''
+command = '''python hooks/stop_main.py'''

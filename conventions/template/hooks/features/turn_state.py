@@ -1,6 +1,6 @@
 """この回（指示者の1回の発言から、応答を書き終えるまで）の状態を、セッションごとのファイルに読み書きする。
 
-状態: blocks＝Stop で止めた回数、tools＝道具を使ったか。
+状態: blocks＝Stop で止めた回数。
 ファイルは OS の一時フォルダの下に置き、プロジェクトには置かない。
 """
 import json
@@ -9,7 +9,7 @@ import re
 import tempfile
 
 DIR = os.path.join(tempfile.gettempdir(), "agent-hooks")
-EMPTY = {"blocks": 0, "tools": False}
+EMPTY = {"blocks": 0}
 
 
 def _path(session_id):
@@ -18,11 +18,11 @@ def _path(session_id):
 
 
 def load(session_id):
-    """状態を返す。ファイルが無い・読めないときは、止めた回数0・道具を使っていないとする。"""
+    """状態を返す。ファイルが無い・読めないときは、止めた回数0とする。"""
     try:
         with open(_path(session_id), encoding="utf-8") as f:
             data = json.load(f)
-        return {"blocks": int(data.get("blocks", 0)), "tools": bool(data.get("tools", False))}
+        return {"blocks": int(data.get("blocks", 0))}
     except (OSError, ValueError, AttributeError):
         return dict(EMPTY)
 
@@ -38,13 +38,6 @@ def _save(session_id, state):
 
 def reset(session_id):
     _save(session_id, dict(EMPTY))
-
-
-def mark_tools(session_id):
-    state = load(session_id)
-    if not state["tools"]:
-        state["tools"] = True
-        _save(session_id, state)
 
 
 def add_block(session_id):
