@@ -2,13 +2,11 @@
 name: create-project-folder-app-skill
 description: "文脈: プロジェクトのフォルダの作成と、テンプレートの反映。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.16.0"
+  skill-version: "0.16.1"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "9.0.0"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
-  dependencies: >-
-    github:junyatakechi/agent-operation-jayt-core-logic-skill@^2.45.0,
-    github:junyatakechi/install-agent-skill-app-skill@^0.2.0
+  dependencies: "github:junyatakechi/install-agent-skill-app-skill@^0.2.0"
 ---
 
 # 目的
@@ -40,7 +38,7 @@ sh <skill-dir>/scripts/create.sh <作る場所> <プロジェクト名>
 4. `C1`の `skills.txt` のリポジトリURLと、作ったフォルダを渡して、`R1`に頼む。空行と `#` で始まる行は渡さない。
    - `skills.txt` が無ければ、スキルを置かずに、無いことを結果に書く。
    - 置けなかったスキルがあっても、作ったフォルダを消さずに残す。
-5. Pythonスクリプトの起動のしかたを`J3`に聞き、次を実行する。`.env` のキーは置いたスキルから取るので、4のあとに実行する。
+5. 次を実行する。`.env` のキーは置いたスキルから取るので、4のあとに実行する。
 
 ```bash
 uv run <skill-dir>/scripts/reflect.py apply <作る場所> --project <プロジェクト名>
@@ -61,15 +59,14 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所> --project <プロジ�
 ### 4-1. 足すものを調べる
 
 1. `C1`に従って、作る場所と、既存のプロジェクトのフォルダの見分け方を確かめる。
-2. Pythonスクリプトの起動のしかたは、`J3`に聞く。
-3. 次を実行する。手元のファイルは書き換えない。
+2. 次を実行する。手元のファイルは書き換えない。
 
 ```bash
 uv run <skill-dir>/scripts/reflect.py check <作る場所>
 ```
 
    - 出力は、プロジェクトごとの JSON で、「置くスキル」「.env に足すキー」「settings.json に足す項目」「config.toml に足す項目」「写すもの」「張るリンク」「テンプレートと違うもの」「AGENTS.md に足す候補」を持つ。このスキルを置いたプロジェクトのフォルダ直下に `skills.txt` が無ければ、「skills.txt が無い」にそのパスを持ち、「置くスキル」は空になる。`.claude/settings.json`・`.codex/config.toml`・`AGENTS.md` が無いか、`AGENTS.md` にプロジェクト固有の線が無ければ、「写し元が無い」にそれを持つ。無いことは結果に書く。「.env に足すキー」は、今置いてあるスキルのものだけで、これから置くスキルのキーは含まない。
-4. `C1`の `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。
+3. `C1`の `.claude/settings.json`・`.codex/config.toml` から、場面ごとに読ませる判断ファイルと、そのファイルの文字数を取り、それを材料に`J5`に聞く。
 
 ### 4-2. ぶつかるものを指示者に確かめる
 
@@ -97,20 +94,16 @@ uv run <skill-dir>/scripts/reflect.py apply <作る場所>
 
 # 中核判断の委任表
 
-### `agent-operation-jayt-core-logic-skill`
-
-| ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
-|---|---|---|---|
-| J1 | スクリプトを、どのシェルで動かすか | `shell.md` | 使うシェル |
-| J3 | Pythonスクリプトを、どう起動するか | `python-launch.md` | 起動のしかた |
-| J5 | 写す hooks の設定が、どの判断をどの場面に置くかに合っているか | `hooks-placement.md` | 合わない所と、その理由 |
+なし
 
 # まだ切り出していない判断の表
 
 | ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
 |---|---|---|---|
+| J1 | スクリプトを、どのシェルで動かすか | [shell.md](references/shell.md) | 使うシェル |
 | J2 | 指示者が示したプロジェクト名で、作ってよいか | [project-target.md](references/project-target.md) | 作るか、作らないならその理由と指示者に聞くこと |
 | J4 | プロジェクトに、テンプレートと導入先の設定の何をどう足し、何を指示者に聞くか | [reflect-template.md](references/reflect-template.md) | 足すものと、指示者に聞くもの |
+| J5 | 写す hooks の設定が、どの判断をどの場面に置くかに合っているか | [hooks-placement.md](references/hooks-placement.md) | 合わない所と、その理由 |
 
 # 一般的な業務知識の参照表
 
