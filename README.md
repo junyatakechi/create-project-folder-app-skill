@@ -15,7 +15,7 @@
 プロジェクトのフォルダで、Claude Code では `.claude/skills/` に、Codex では `.agents/skills/` にクローンする。
 
 ```bash
-git clone https://github.com/junyatakechi/create-project-folder-app-skill.git .claude/skills/create-project-folder-app-skill
+git clone https://github.com/takechi-labs/create-project-folder-app-skill.git .claude/skills/create-project-folder-app-skill
 ```
 
 ## セットアップ
